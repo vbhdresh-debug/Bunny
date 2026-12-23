@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #0b1120;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+  }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// Illustrative demo data (clearly marked on video as Sample Demo)
+const YEARS = [2022, 2023, 2024, 2025, 2026];
+const SERIES = [
+  { name: 'ChatGPT',    color: '#10b981', vals: [10, 100, 260, 420, 610] },
+  { name: 'Gemini',     color: '#3b82f6', vals: [2,  35,  140, 310, 540] },
+  { name: 'DeepSeek',   color: '#6366f1', vals: [0,  4,   28,  185, 360] },
+  { name: 'Claude',     color: '#f59e0b', vals: [1,  18,  72,  165, 305] },
+  { name: 'Perplexity', color: '#06b6d4', vals: [1,  12,  55,  118, 220] },
+  { name: 'Copilot',    color: '#ec4899', vals: [4,  48,  125, 195, 265] },
+];
+
+const CAPTIONS = [
+  [0.00, 0.25, '2022 से 2026: AI Apps की जबरदस्त Race!'],
+  [0.25, 0.52, 'शुरू में ChatGPT अकेला आगे दौड़ रहा था'],
+  [0.52, 0.78, 'फिर Gemini, DeepSeek और Claude तेज़ी से आए'],
+  [0.78, 1.00, 'तुम्हारा Favorite AI कौन है? Comment करो! 👇'],
+];
+
+function lerpSeries(f) {
+  // f in [0, 4]
+  const i0 = Math.min(3, Math.floor(f));
+  const i1 = i0 + 1;
+  const u = f - i0;
+  // smoothstep
+  const su = u * u * (3 - 2 * u);
+  return SERIES.map(s => ({
+    name: s.name,
+    color: s.color,
+    value: s.vals[i0] + (s.vals[i1] - s.vals[i0]) * su,
+  }));
+}
+
+window.TOTAL_DURATION = window.TOTAL_DURATION || 14.0;
+
+window.renderFrame = function(t) {
+  const p = clamp(t / window.TOTAL_DURATION);
+  const f = clamp((p - 0.04) / 0.88) * 4.0;
+  const items = lerpSeries(f);
+
+  // Smooth dynamic ranking positions
+  const sorted = [...items].sort((a, b) => b.value - a.value);
+  const rankOf = {};
+  sorted.forEach((it, idx) => { rankOf[it.name] = idx; });
+
+  // Deep slate gradient background
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0f172a');
+  bg.addColorStop(1, '#020617');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Top style pill
+  ctx.save();
+  rr(W / 2 - 250, 128, 500, 60, 30);
+  ctx.fillStyle = 'rgba(245,158,11,0.14)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(245,158,11,0.65)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#fcd34d';
+  ctx.font = "700 25px 'Noto Sans', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('STYLE 03 • CHART RACE', W / 2, 159);
+  ctx.restore();
+
+  // Headline
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = "800 60px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  ctx.fillText('AI Apps की Race', W / 2, 275);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = "600 32px 'Noto Sans', sans-serif";
+  ctx.fillText('Monthly Active Users Index (M) • Sample Demo', W / 2, 336);
+  ctx.restore();
+
+  // Chart panel
+  const chartX = 80, chartY = 415, chartW = 920, chartH = 920;
+  rr(chartX, chartY, chartW, chartH, 34);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Vertical scale grid lines
+  const maxVal = Math.max(120, sorted[0].value * 1.15);
+  const barLeft = 350;
+  const barMaxW = 510;
+
+  ctx.save();
+  ctx.font = "600 22px 'Noto Sans', sans-serif";
+  ctx.textAlign = 'center';
+  const gridSteps = [0, 0.25, 0.5, 0.75, 1.0];
+  for (const gs of gridSteps) {
+    const gx = barLeft + gs * barMaxW;
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(gx, chartY + 75); ctx.lineTo(gx, chartY + chartH - 135); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(Math.round(gs * maxVal) + 'M', gx, chartY + 52);
+  }
+  ctx.restore();
+
+  // Draw bars ordered smoothly by rank
+  const rowH = 114;
+  const startY = chartY + 110;
+  for (const it of items) {
+    const r = rankOf[it.name];
+    const y = startY + r * rowH;
+    const bw = Math.max(16, (it.value / maxVal) * barMaxW);
+
+    // Label
+    ctx.save();
+    ctx.fillStyle = r === 0 ? '#ffffff' : '#cbd5e1';
+    ctx.font = r === 0 ? "800 30px 'Noto Sans', sans-serif" : "700 26px 'Noto Sans', sans-serif";
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(it.name, barLeft - 22, y + 36);
+
+    // Rank badge
+    ctx.fillStyle = r === 0 ? '#facc15' : '#64748b';
+    ctx.font = "800 22px 'Noto Sans', sans-serif";
+    ctx.textAlign = 'left';
+    ctx.fillText(`#${r + 1}`, chartX + 26, y + 36);
+
+    // Bar with glow for leader
+    if (r === 0) {
+      ctx.shadowColor = it.color;
+      ctx.shadowBlur = 24;
+    }
+    rr(barLeft, y + 8, bw, 58, 16);
+    const bgBar = ctx.createLinearGradient(barLeft, 0, barLeft + bw, 0);
+    bgBar.addColorStop(0, it.color + 'cc');
+    bgBar.addColorStop(1, it.color);
+    ctx.fillStyle = bgBar;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Live value readout
+    ctx.fillStyle = '#ffffff';
+    ctx.font = "800 28px 'Noto Sans', sans-serif";
+    ctx.textAlign = 'left';
+    ctx.fillText(`${Math.round(it.value)}M`, barLeft + bw + 14, y + 38);
+    ctx.restore();
+  }
+
+  // Big year counter in bottom-right of chart panel
+  const displayYear = (2022 + f).toFixed(0);
+  ctx.save();
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+  ctx.font = "900 108px 'Noto Sans', sans-serif";
+  ctx.fillText(displayYear, chartX + chartW - 44, chartY + chartH - 36);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = "600 22px 'Noto Sans', sans-serif";
+  ctx.fillText('*Illustrative demo numbers', chartX + 36, chartY + chartH - 46);
+  ctx.restore();
+
+  // Timeline slider below chart
+  const tlY = 1405;
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  rr(120, tlY, 840, 12, 6); ctx.fill();
+  ctx.fillStyle = '#f59e0b';
+  rr(120, tlY, 840 * (f / 4.0), 12, 6); ctx.fill();
+  YEARS.forEach((yr, idx) => {
+    const yx = 120 + (idx / 4) * 840;
+    ctx.fillStyle = (2022 + f >= yr) ? '#fcd34d' : '#64748b';
+    ctx.beginPath(); ctx.arc(yx, tlY + 6, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "700 26px 'Noto Sans', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.fillText(String(yr), yx, tlY + 46);
+  });
+
+  // Caption bar
+  const cap = CAPTIONS.find(x => p >= x[0] && p <= x[1]) || CAPTIONS[CAPTIONS.length - 1];
+  ctx.save();
+  rr(70, 1555, 940, 118, 24);
+  ctx.fillStyle = 'rgba(15,23,42,0.9)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = "700 36px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(cap[2], W / 2, 1615);
+  ctx.restore();
+
+  // Bottom progress bar
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.fillRect(90, 1710, 900, 8);
+  const pg = ctx.createLinearGradient(90, 0, 990, 0);
+  pg.addColorStop(0, '#f59e0b');
+  pg.addColorStop(1, '#10b981');
+  ctx.fillStyle = pg;
+  ctx.fillRect(90, 1710, 900 * p, 8);
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>

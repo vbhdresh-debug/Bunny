@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #0a0e17;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+  }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, s, e) => clamp((t - s) / Math.max(0.001, e - s));
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOutBack = x => {
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+
+// Caption beats mapped to normalized progress p in [0, 1]
+const CAPTIONS = [
+  [0.00, 0.20, "10 लाख नामों में से 1 नाम ढूँढना हो?"],
+  [0.20, 0.40, "Normal Search: 10,00,000 steps 😱"],
+  [0.40, 0.66, "Binary Search हर बार list आधी कर देता है"],
+  [0.66, 0.85, "सिर्फ़ 20 steps में सही जवाब! ⚡"],
+  [0.85, 1.00, "यही है Algorithm का जादू • Manim Style"]
+];
+
+function drawGrid(alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.16;
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 1.2;
+  const step = 60;
+  for (let x = 0; x <= W; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRoundedRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawPill(text, x, y, bg, border, color, fontSize = 28) {
+  ctx.save();
+  ctx.font = `700 ${fontSize}px 'Noto Sans Devanagari', 'Noto Sans', sans-serif`;
+  const m = ctx.measureText(text);
+  const pw = m.width + 44, ph = fontSize + 28;
+  drawRoundedRect(x - pw / 2, y - ph / 2, pw, ph, ph / 2);
+  ctx.fillStyle = bg; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = border; ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 1);
+  ctx.restore();
+}
+
+function drawAxes(ox, oy, aw, ah, p) {
+  ctx.save();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  // X axis
+  const xp = easeOutCubic(p);
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + aw * xp, oy); ctx.stroke();
+  // Y axis
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - ah * xp); ctx.stroke();
+  // Arrows
+  if (xp > 0.9) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(ox + aw + 14, oy); ctx.lineTo(ox + aw - 8, oy - 10); ctx.lineTo(ox + aw - 8, oy + 10);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(ox, oy - ah - 14); ctx.lineTo(ox - 10, oy - ah + 8); ctx.lineTo(ox + 10, oy - ah + 8);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = xp;
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = "600 28px 'Noto Sans', sans-serif";
+  ctx.textAlign = 'right';
+  ctx.fillText('List Size (N)', ox + aw, oy + 50);
+  ctx.save();
+  ctx.translate(ox - 46, oy - ah / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.fillText('Steps Required', 0, 0);
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawBinaryArray(tNorm) {
+  // Visualizes 16 sorted bars being halved step by step
+  const appear = easeOutCubic(prog(tNorm, 0.36, 0.44));
+  if (appear <= 0) return;
+
+  const yBase = 1230;
+  const startX = 110;
+  const totalW = 860;
+  const n = 16;
+  const gap = 10;
+  const bw = (totalW - gap * (n - 1)) / n;
+  const targetIdx = 11;
+
+  // Step state: 0..4
+  let lo = 0, hi = 15, mid = 7, found = false, stepNum = 0;
+  if (tNorm >= 0.46) { lo = 0; hi = 15; mid = 7; stepNum = 1; }
+  if (tNorm >= 0.54) { lo = 8; hi = 15; mid = 11; stepNum = 2; }
+  if (tNorm >= 0.63) { lo = 11; hi = 11; mid = 11; found = true; stepNum = 2; }
+
+  ctx.save();
+  ctx.globalAlpha = appear;
+
+  // Header badge
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = "700 32px 'Noto Sans', sans-serif";
+  ctx.textAlign = 'left';
+  ctx.fillText('LIVE HALVING DEMO', startX, yBase - 140);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = found ? '#4ade80' : '#facc15';
+  ctx.fillText(found ? 'FOUND IN 2 JUMPS ✓' : `STEP ${stepNum}  •  RANGE [${lo}..${hi}]`, startX + totalW, yBase - 140);
+
+  for (let i = 0; i < n; i++) {
+    const x = startX + i * (bw + gap);
+    const barH = 42 + i * 6;
+    const active = i >= lo && i <= hi;
+    const isTarget = i === targetIdx;
+    const isMid = i === mid && tNorm >= 0.46;
+
+    drawRoundedRect(x, yBase - barH, bw, barH, 8);
+    if (found && isTarget) {
+      ctx.shadowColor = '#4ade80';
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = '#4ade80';
+    } else if (isMid) {
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = '#facc15';
+    } else if (active) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#38bdf8';
+    } else {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(100,116,139,0.28)';
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Index label
+    ctx.fillStyle = active ? '#e2e8f0' : '#475569';
+    ctx.font = "600 20px 'Noto Sans', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.fillText(String(i + 1), x + bw / 2, yBase + 30);
+
+    if (isTarget && tNorm >= 0.44) {
+      ctx.fillStyle = found ? '#4ade80' : '#f472b6';
+      ctx.font = "700 20px 'Noto Sans', sans-serif";
+      ctx.fillText('★', x + bw / 2, yBase - barH - 16);
+    }
+  }
+  ctx.restore();
+}
+
+window.TOTAL_DURATION = window.TOTAL_DURATION || 14.0;
+
+window.renderFrame = function(t) {
+  const D = window.TOTAL_DURATION;
+  const p = clamp(t / D);
+
+  // Subtle dark radial vignette background (3B1B style)
+  const bg = ctx.createRadialGradient(W / 2, 760, 120, W / 2, 960, 1250);
+  bg.addColorStop(0, '#132038');
+  bg.addColorStop(0.55, '#0b1220');
+  bg.addColorStop(1, '#05080f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  drawGrid(easeOutCubic(prog(p, 0, 0.1)));
+
+  // Top style badge
+  drawPill('STYLE 01 • MANIM EXPLAINER', W / 2, 165, 'rgba(56,189,248,0.12)', 'rgba(56,189,248,0.55)', '#7dd3fc', 26);
+
+  // Title hook (frame 1 visible!)
+  const titleIn = easeOutCubic(prog(p, 0.0, 0.08));
+  ctx.save();
+  ctx.globalAlpha = 0.25 + 0.75 * titleIn;
+  ctx.translate(0, (1 - titleIn) * 24);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = "800 68px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  ctx.fillText('Binary Search', W / 2, 295);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = "700 44px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  ctx.fillText('इतना Fast क्यों है?', W / 2, 365);
+  ctx.restore();
+
+  // Coordinate graph region
+  const ox = 150, oy = 950, aw = 810, ah = 460;
+  drawAxes(ox, oy, aw, ah, prog(p, 0.04, 0.16));
+
+  // O(n) Linear Search curve (Coral Red)
+  const linP = easeInOutCubic(prog(p, 0.16, 0.36));
+  if (linP > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#fb7185';
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ox + aw * 0.94 * linP, oy - ah * 0.92 * linP);
+    ctx.stroke();
+
+    // Tracking dot
+    const dx = ox + aw * 0.94 * linP;
+    const dy = oy - ah * 0.92 * linP;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(dx, dy, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (linP > 0.3) {
+      ctx.fillStyle = '#fda4af';
+      ctx.font = "700 32px 'Noto Sans', sans-serif";
+      ctx.textAlign = 'left';
+      ctx.fillText('O(n)  Linear: 10,00,000 steps', ox + 30, oy - ah + 26);
+    }
+    ctx.restore();
+  }
+
+  // O(log n) Binary Search curve (Glowing Cyan + Gold highlight)
+  const logP = easeInOutCubic(prog(p, 0.32, 0.56));
+  if (logP > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    const steps = 80;
+    let lastX = ox, lastY = oy;
+    for (let i = 0; i <= steps; i++) {
+      const f = (i / steps) * logP;
+      const x = ox + aw * 0.94 * f;
+      const val = Math.log2(1 + f * 64) / Math.log2(65);
+      const y = oy - ah * 0.16 * val;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      lastX = x; lastY = y;
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#facc15';
+    ctx.shadowColor = '#facc15';
+    ctx.shadowBlur = 20;
+    ctx.beginPath(); ctx.arc(lastX, lastY, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (logP > 0.25) {
+      ctx.fillStyle = '#67e8f9';
+      ctx.font = "700 32px 'Noto Sans', sans-serif";
+      ctx.textAlign = 'right';
+      ctx.fillText('O(log n)  Binary: सिर्फ़ 20 steps ⚡', ox + aw - 10, oy - ah * 0.21);
+    }
+    ctx.restore();
+  }
+
+  // Live array halving visual
+  drawBinaryArray(p);
+
+  // Big comparison card
+  const cardP = easeOutBack(prog(p, 0.65, 0.78));
+  if (cardP > 0.01) {
+    ctx.save();
+    const cy = 1415;
+    ctx.translate(W / 2, cy);
+    ctx.scale(0.88 + 0.12 * clamp(cardP), 0.88 + 0.12 * clamp(cardP));
+    ctx.globalAlpha = clamp(prog(p, 0.65, 0.74));
+    drawRoundedRect(-440, -82, 880, 164, 28);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(56,189,248,0.55)';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fb7185';
+    ctx.font = "800 44px 'Noto Sans', sans-serif";
+    ctx.fillText('10,00,000', -230, -8);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = "600 24px 'Noto Sans', sans-serif";
+    ctx.fillText('Linear Search', -230, 38);
+
+    ctx.fillStyle = '#facc15';
+    ctx.font = "800 54px 'Noto Sans', sans-serif";
+    ctx.fillText('→', 0, 6);
+
+    ctx.fillStyle = '#4ade80';
+    ctx.font = "800 54px 'Noto Sans', sans-serif";
+    ctx.fillText('20', 230, -6);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = "600 24px 'Noto Sans', sans-serif";
+    ctx.fillText('Binary Search', 230, 38);
+    ctx.restore();
+  }
+
+  // Bottom safe-zone burned-in caption bar
+  const cap = CAPTIONS.find(x => p >= x[0] && p <= x[1]) || CAPTIONS[CAPTIONS.length - 1];
+  ctx.save();
+  drawRoundedRect(70, 1555, 940, 118, 24);
+  ctx.fillStyle = 'rgba(10, 14, 23, 0.88)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = "700 38px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(cap[2], W / 2, 1616);
+  ctx.restore();
+
+  // Progress bar at very bottom safe margin
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(90, 1710, 900, 8);
+  const pg = ctx.createLinearGradient(90, 0, 990, 0);
+  pg.addColorStop(0, '#38bdf8');
+  pg.addColorStop(1, '#facc15');
+  ctx.fillStyle = pg;
+  ctx.fillRect(90, 1710, 900 * p, 8);
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>

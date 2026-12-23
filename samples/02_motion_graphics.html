@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #09090b;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+  }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, s, e) => clamp((t - s) / Math.max(0.001, e - s));
+const easeOutExpo = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const spring = x => {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  return 1 - Math.exp(-7 * x) * Math.cos(10 * x);
+};
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const CARDS = [
+  {
+    num: '01',
+    icon: '🎙',
+    title: 'Voice → Smart Notes',
+    sub: 'बोलते जाओ, AI summary तैयार',
+    badge: 'SAVE 30 MIN/DAY',
+    color: '#a855f7',
+    start: 0.22,
+  },
+  {
+    num: '02',
+    icon: '📸',
+    title: 'Screenshot → Text Copy',
+    sub: 'किसी भी फोटो से तुरंत OCR कॉपी',
+    badge: '1 TAP TRICK',
+    color: '#06b6d4',
+    start: 0.44,
+  },
+  {
+    num: '03',
+    icon: '✉️',
+    title: 'AI Email Draft',
+    sub: '2 लाइन बोलो, pro ईमेल सेकंड्स में',
+    badge: '10X FASTER',
+    color: '#22c55e',
+    start: 0.65,
+  },
+];
+
+const CAPTIONS = [
+  [0.00, 0.22, 'अभी भी सब Manually कर रहे हो? 😅'],
+  [0.22, 0.44, 'Trick #1: Voice से Instant Notes बनाओ'],
+  [0.44, 0.65, 'Trick #2: Screenshot से Text Copy करो'],
+  [0.65, 0.85, 'Trick #3: AI से Email 5 सेकंड में लिखवाओ'],
+  [0.85, 1.00, 'Daily Tech Tips के लिए Follow करो! 🚀'],
+];
+
+window.TOTAL_DURATION = window.TOTAL_DURATION || 14.0;
+
+window.renderFrame = function(t) {
+  const p = clamp(t / window.TOTAL_DURATION);
+
+  // Dark sleek gradient base
+  ctx.fillStyle = '#09090b';
+  ctx.fillRect(0, 0, W, H);
+
+  // Animated floating gradient orbs (SaaS / Remotion style)
+  const orbs = [
+    { x: 260 + Math.sin(t * 0.9) * 110, y: 420 + Math.cos(t * 0.7) * 90, r: 420, col: 'rgba(168,85,247,0.28)' },
+    { x: 840 + Math.cos(t * 0.8) * 120, y: 1180 + Math.sin(t * 0.6) * 100, r: 460, col: 'rgba(6,182,212,0.22)' },
+    { x: 520 + Math.sin(t * 1.1) * 90, y: 1580, r: 340, col: 'rgba(236,72,153,0.18)' },
+  ];
+  for (const o of orbs) {
+    const g = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
+    g.addColorStop(0, o.col);
+    g.addColorStop(1, 'rgba(9,9,11,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Subtle dot grid texture
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  for (let x = 54; x < W; x += 64) {
+    for (let y = 54; y < H; y += 64) {
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+
+  // Top style pill
+  ctx.save();
+  rr(W / 2 - 260, 130, 520, 62, 31);
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(168,85,247,0.65)';
+  ctx.stroke();
+  ctx.fillStyle = '#e9d5ff';
+  ctx.font = "700 25px 'Noto Sans', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('STYLE 02 • MOTION GRAPHICS', W / 2, 162);
+  ctx.restore();
+
+  // Kinetic headline words popping in with spring physics
+  const words = [
+    { text: '3 HIDDEN', y: 280, size: 78, col: '#ffffff', delay: 0.00 },
+    { text: 'AI SHORTCUTS', y: 372, size: 88, col: '#c084fc', delay: 0.05 },
+    { text: 'जो रोज़ Time बचाएँगे', y: 454, size: 46, col: '#e2e8f0', delay: 0.11 },
+  ];
+  for (const w of words) {
+    const s = spring(prog(p, w.delay, w.delay + 0.14));
+    ctx.save();
+    ctx.translate(W / 2, w.y + (1 - s) * 60);
+    ctx.scale(0.82 + 0.18 * s, 0.82 + 0.18 * s);
+    ctx.globalAlpha = clamp(s * 1.4);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 ${w.size}px 'Noto Sans Devanagari', 'Noto Sans', sans-serif`;
+    if (w.col === '#c084fc') {
+      const tg = ctx.createLinearGradient(-320, 0, 320, 0);
+      tg.addColorStop(0, '#c084fc');
+      tg.addColorStop(0.5, '#38bdf8');
+      tg.addColorStop(1, '#f472b6');
+      ctx.fillStyle = tg;
+    } else {
+      ctx.fillStyle = w.col;
+    }
+    ctx.fillText(w.text, 0, 0);
+    ctx.restore();
+  }
+
+  // Animated glassmorphic UI cards
+  CARDS.forEach((card, i) => {
+    const sp = spring(prog(p, card.start, card.start + 0.16));
+    if (sp <= 0.01) return;
+    const active = p >= card.start && p < (CARDS[i + 1]?.start ?? 0.86);
+    const cardY = 580 + i * 265;
+    const slideX = (1 - clamp(sp)) * (i % 2 === 0 ? -180 : 180);
+    const scale = active ? 1.025 : 0.985;
+
+    ctx.save();
+    ctx.translate(W / 2 + slideX, cardY + 100);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = clamp(prog(p, card.start, card.start + 0.08));
+
+    if (active) {
+      ctx.shadowColor = card.color;
+      ctx.shadowBlur = 34;
+    }
+    rr(-445, -102, 890, 204, 34);
+    ctx.fillStyle = active ? 'rgba(24, 24, 36, 0.92)' : 'rgba(20, 20, 28, 0.72)';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.lineWidth = active ? 3.5 : 2;
+    ctx.strokeStyle = active ? card.color : 'rgba(255,255,255,0.14)';
+    ctx.stroke();
+
+    // Accent bar on left
+    rr(-445, -102, 16, 204, 8);
+    ctx.fillStyle = card.color;
+    ctx.fill();
+
+    // Number pill
+    rr(-395, -62, 108, 124, 26);
+    ctx.fillStyle = card.color + '26';
+    ctx.fill();
+    ctx.strokeStyle = card.color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = "900 46px 'Noto Sans', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(card.num, -341, 2);
+
+    // Text
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = "800 42px 'Noto Sans', sans-serif";
+    ctx.fillText(card.title, -255, -24);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = "600 30px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    ctx.fillText(card.sub, -255, 34);
+
+    // Badge on right
+    rr(190, -76, 225, 44, 22);
+    ctx.fillStyle = card.color + '33';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = "800 20px 'Noto Sans', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.fillText(card.badge, 302, -53);
+
+    ctx.restore();
+  });
+
+  // Follow CTA pop-in at end
+  const ctaP = spring(prog(p, 0.80, 0.93));
+  if (ctaP > 0.01) {
+    ctx.save();
+    ctx.translate(W / 2, 1440);
+    ctx.scale(0.8 + 0.2 * ctaP, 0.8 + 0.2 * ctaP);
+    ctx.globalAlpha = clamp(ctaP);
+    const cg = ctx.createLinearGradient(-340, 0, 340, 0);
+    cg.addColorStop(0, '#9333ea');
+    cg.addColorStop(1, '#06b6d4');
+    rr(-340, -56, 680, 112, 56);
+    ctx.shadowColor = '#a855f7';
+    ctx.shadowBlur = 28;
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = "800 38px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FOLLOW FOR DAILY TECH ⚡', 0, 2);
+    ctx.restore();
+  }
+
+  // Bottom caption pill
+  const cap = CAPTIONS.find(x => p >= x[0] && p <= x[1]) || CAPTIONS[CAPTIONS.length - 1];
+  ctx.save();
+  rr(70, 1555, 940, 118, 26);
+  ctx.fillStyle = 'rgba(15,15,22,0.9)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = "700 36px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(cap[2], W / 2, 1615);
+  ctx.restore();
+
+  // Progress bar
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.fillRect(90, 1710, 900, 8);
+  const pg = ctx.createLinearGradient(90, 0, 990, 0);
+  pg.addColorStop(0, '#a855f7');
+  pg.addColorStop(0.5, '#06b6d4');
+  pg.addColorStop(1, '#22c55e');
+  ctx.fillStyle = pg;
+  ctx.fillRect(90, 1710, 900 * p, 8);
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>

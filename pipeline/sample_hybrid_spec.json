@@ -1,0 +1,43 @@
+{
+  "badge": "AI + MOTION HYBRID DEMO",
+  "theme": "breaking_news",
+  "handle": "@tech.reels.hi",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+8%",
+  "music_vol": 0.16,
+  "scenes": [
+    {
+      "layout": "hero",
+      "image": "demo_assets/chip.jpg",
+      "motion": "zoom_in",
+      "kicker": "DAILY FORMAT PREVIEW",
+      "headline": "AI Visuals + Motion Graphics Mix",
+      "caption": "भाई, अब हर रोज़ तुम्हें ऐसा ही Cinematic + Motion Graphics Reel मिलेगा!",
+      "narration": "भाई, अब हर रोज़ तुम्हें ऐसा ही सिनेमैटिक एआई विजुअल्स और मोशन ग्राफिक्स का दमदार मिक्स मिलेगा!"
+    },
+    {
+      "layout": "bullets",
+      "image": "demo_assets/phone.jpg",
+      "motion": "pan_right",
+      "kicker": "WHAT YOU GET DAILY",
+      "headline": "हर रोज़ सुबह 6 और शाम 6 बजे",
+      "bullets": [
+        "सुबह 6:00 AM — Latest AI & Tech News",
+        "शाम 6:00 PM — Mobile Tips & Tricks",
+        "हर बार 1 नया Style-Mix Sample!"
+      ],
+      "caption": "सुबह लेटेस्ट AI न्यूज़, शाम मोबाइल ट्रिक्स, और साथ में नया Style Sample!",
+      "narration": "सुबह छह बजे लेटेस्ट एआई न्यूज़, शाम छह बजे मोबाइल टिप्स, और साथ में हर बार एक नया स्टाइल मिक्स सैंपल!"
+    },
+    {
+      "layout": "cta",
+      "image": "demo_assets/fiber.jpg",
+      "motion": "zoom_out",
+      "kicker": "READY FROM TOMORROW",
+      "headline": "90-Second Daily Tech Reels",
+      "cta_text": "AUTO-PILOT ACTIVE ⚡",
+      "caption": "कल से पूरा सेटअप अपने आप चालू — Casual Hindi में धांसू Tech Reels!",
+      "narration": "कल से पूरा सेटअप अपने आप चालू हो जाएगा! कैजुअल हिंदी में, डेली टेक रील्स!"
+    }
+  ]
+}

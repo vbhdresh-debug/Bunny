@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #070b14;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+  }
+  canvas { display: block; width: 1080px; height: 1920px; }
+  #bg-img { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Hybrid Engine: Combines AI Image Ken Burns backdrops + Remotion-style Motion Graphics UI cards
+// Driven frame-by-frame via window.renderFrame(t) from Python/Playwright.
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const CONFIG = window.REEL_CONFIG || {
+  badge: "AI & TECH DAILY",
+  theme: "breaking_news",
+  handle: "@tech.reels.hi",
+  scenes: []
+};
+
+const THEMES = {
+  breaking_news: { primary: "#22d3ee", secondary: "#a855f7", accent: "#facc15", bg: "#070d1b" },
+  gadget_tips:   { primary: "#22c55e", secondary: "#06b6d4", accent: "#f59e0b", bg: "#061116" },
+  chart_mix:     { primary: "#f59e0b", secondary: "#3b82f6", accent: "#10b981", bg: "#090f1d" },
+  explainer_mix: { primary: "#38bdf8", secondary: "#818cf8", accent: "#f472b6", bg: "#070c18" },
+  before_after:  { primary: "#10b981", secondary: "#ec4899", accent: "#facc15", bg: "#090b12" },
+};
+const TH = THEMES[CONFIG.theme] || THEMES.breaking_news;
+
+const IMAGES = {};
+window.__imagesReady = Promise.all(
+  (CONFIG.scenes || [])
+    .filter(s => s.image_uri)
+    .map(s => new Promise(resolve => {
+      if (IMAGES[s.image_uri]) return resolve();
+      const img = new Image();
+      img.onload = () => { IMAGES[s.image_uri] = img; resolve(); };
+      img.onerror = () => resolve();
+      img.src = s.image_uri;
+    }))
+);
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+const easeInOutSine = x => -(Math.cos(Math.PI * x) - 1) / 2;
+const spring = x => {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  return 1 - Math.exp(-7 * x) * Math.cos(9 * x);
+};
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapLines(text, maxWidth, font) {
+  ctx.save();
+  ctx.font = font;
+  const words = (text || "").split(/\s+/);
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  ctx.restore();
+  return lines;
+}
+
+function drawCoverKenBurns(img, p, motion = "zoom_in", alpha = 1.0) {
+  if (!img) return;
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+
+  const baseScale = Math.max(W / iw, H / ih);
+  const e = easeInOutSine(p);
+  let zoom = 1.04 + 0.14 * e;
+  let ox = 0, oy = 0;
+  if (motion === "zoom_out") {
+    zoom = 1.18 - 0.14 * e;
+  } else if (motion === "pan_left") {
+    zoom = 1.14;
+    ox = (0.5 - e) * 68;
+  } else if (motion === "pan_right") {
+    zoom = 1.14;
+    ox = (e - 0.5) * 68;
+  } else if (motion === "drift_up") {
+    zoom = 1.12 + 0.06 * e;
+    oy = (0.5 - e) * 56;
+  }
+
+  const dw = iw * baseScale * zoom;
+  const dh = ih * baseScale * zoom;
+  const dx = (W - dw) / 2 + ox;
+  const dy = (H - dh) / 2 + oy;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function drawSceneContent(scene, localP, t) {
+  const layout = scene.layout || "hero";
+  const enter = spring(clamp(localP / 0.18));
+  const fadeOut = clamp((1 - localP) / 0.08);
+  const a = clamp(localP / 0.07) * fadeOut;
+
+  // Dynamic soft color overlay / orbs for motion-graphics energy
+  const orbX = 280 + Math.sin(t * 0.65) * 140;
+  const orbY = 640 + Math.cos(t * 0.52) * 110;
+  const og = ctx.createRadialGradient(orbX, orbY, 20, orbX, orbY, 520);
+  og.addColorStop(0, TH.primary + "2c");
+  og.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = og;
+  ctx.fillRect(0, 0, W, H);
+
+  // Dark gradients so text ALWAYS has crisp readability
+  const gt = ctx.createLinearGradient(0, 0, 0, 620);
+  gt.addColorStop(0, "rgba(5,9,18,0.88)");
+  gt.addColorStop(1, "rgba(5,9,18,0.0)");
+  ctx.fillStyle = gt;
+  ctx.fillRect(0, 0, W, 620);
+
+  const gb = ctx.createLinearGradient(0, H - 760, 0, H);
+  gb.addColorStop(0, "rgba(5,9,18,0.0)");
+  gb.addColorStop(0.55, "rgba(5,9,18,0.84)");
+  gb.addColorStop(1, "rgba(5,9,18,0.96)");
+  ctx.fillStyle = gb;
+  ctx.fillRect(0, H - 760, W, 760);
+
+  ctx.save();
+  ctx.globalAlpha = a;
+
+  // Scene tag kicker
+  if (scene.kicker) {
+    ctx.save();
+    ctx.translate(W / 2, 232 + (1 - enter) * 18);
+    ctx.font = "800 26px 'Noto Sans', sans-serif";
+    const kw = ctx.measureText(scene.kicker).width + 44;
+    rr(-kw / 2, -24, kw, 48, 24);
+    ctx.fillStyle = TH.primary + "28";
+    ctx.fill();
+    ctx.strokeStyle = TH.primary;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(scene.kicker, 0, 1);
+    ctx.restore();
+  }
+
+  // Headline (Kinetic pop-in)
+  const titleFont = "900 62px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  const tLines = wrapLines(scene.headline || "", 920, titleFont).slice(0, 3);
+  ctx.save();
+  ctx.translate(W / 2, 326 + (1 - enter) * 32);
+  ctx.scale(0.92 + 0.08 * clamp(enter), 0.92 + 0.08 * clamp(enter));
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = titleFont;
+  tLines.forEach((ln, idx) => {
+    ctx.fillStyle = idx === 0 ? "#ffffff" : TH.accent;
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 22;
+    ctx.fillText(ln, 0, idx * 78);
+  });
+  ctx.restore();
+
+  // Middle glassmorphic Motion Graphics visual depending on layout
+  if (layout === "bullets" && Array.isArray(scene.bullets)) {
+    const startY = 820;
+    scene.bullets.slice(0, 3).forEach((b, idx) => {
+      const bp = spring(clamp((localP - (0.08 + idx * 0.16)) / 0.18));
+      if (bp <= 0.01) return;
+      const by = startY + idx * 176;
+      const sx = (1 - clamp(bp)) * (idx % 2 === 0 ? -120 : 120);
+      ctx.save();
+      ctx.translate(W / 2 + sx, by);
+      ctx.globalAlpha = a * clamp(bp * 1.4);
+      rr(-455, -68, 910, 136, 26);
+      ctx.fillStyle = "rgba(10,16,30,0.82)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = idx === 0 ? TH.primary : idx === 1 ? TH.secondary : TH.accent;
+      ctx.stroke();
+
+      rr(-420, -40, 80, 80, 18);
+      ctx.fillStyle = (idx === 0 ? TH.primary : idx === 1 ? TH.secondary : TH.accent) + "2e";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 34px 'Noto Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`0${idx + 1}`, -380, 1);
+
+      ctx.textAlign = "left";
+      const bFont = "700 34px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+      const bLines = wrapLines(b, 710, bFont).slice(0, 2);
+      ctx.font = bFont;
+      ctx.fillStyle = "#f8fafc";
+      const offsetY = bLines.length === 1 ? 0 : -18;
+      bLines.forEach((bl, li) => ctx.fillText(bl, -312, offsetY + li * 40));
+      ctx.restore();
+    });
+  } else if (layout === "stat" && scene.stat_value) {
+    const sp = spring(clamp((localP - 0.08) / 0.22));
+    ctx.save();
+    ctx.translate(W / 2, 1080);
+    ctx.scale(0.8 + 0.2 * sp, 0.8 + 0.2 * sp);
+    rr(-420, -145, 840, 290, 36);
+    ctx.fillStyle = "rgba(10,16,30,0.84)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = TH.accent;
+    ctx.shadowColor = TH.accent;
+    ctx.shadowBlur = 28;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = TH.accent;
+    ctx.font = "900 108px 'Noto Sans', sans-serif";
+    ctx.fillText(scene.stat_value, 0, -24);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "700 34px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    ctx.fillText(scene.stat_label || "", 0, 76);
+    ctx.restore();
+  } else if (layout === "mini_chart" && Array.isArray(scene.bars)) {
+    const panelY = 850;
+    rr(85, panelY, 910, 490, 32);
+    ctx.fillStyle = "rgba(10,16,30,0.82)";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = TH.primary + "88";
+    ctx.stroke();
+
+    const maxV = Math.max(...scene.bars.map(x => x.value), 1);
+    const barP = easeOutCubic(clamp((localP - 0.06) / 0.45));
+    scene.bars.slice(0, 4).forEach((bar, i) => {
+      const y = panelY + 70 + i * 98;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 28px 'Noto Sans', sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(bar.label, 330, y + 26);
+
+      const bw = Math.max(18, (bar.value / maxV) * 510 * barP);
+      rr(355, y, bw, 52, 14);
+      ctx.fillStyle = bar.color || (i === 0 ? TH.accent : TH.primary);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "left";
+      ctx.font = "800 26px 'Noto Sans', sans-serif";
+      ctx.fillText(bar.display || String(Math.round(bar.value * barP)), 368 + bw, y + 26);
+    });
+  } else if (layout === "compare" && scene.left && scene.right) {
+    const sp = spring(clamp((localP - 0.08) / 0.2));
+    ctx.save();
+    ctx.translate(W / 2, 1080);
+    ctx.scale(0.9 + 0.1 * clamp(sp), 0.9 + 0.1 * clamp(sp));
+    // Left card
+    rr(-460, -150, 435, 300, 30);
+    ctx.fillStyle = "rgba(30,10,16,0.86)";
+    ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#fb7185"; ctx.stroke();
+    ctx.fillStyle = "#fda4af";
+    ctx.font = "800 28px 'Noto Sans', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(scene.left.label || "BEFORE", -242, -88);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 44px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    wrapLines(scene.left.value || "", 360, ctx.font).slice(0, 3).forEach((l, li) => {
+      ctx.fillText(l, -242, -10 + li * 56);
+    });
+
+    // Right card
+    rr(25, -150, 435, 300, 30);
+    ctx.fillStyle = "rgba(8,30,22,0.86)";
+    ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#4ade80"; ctx.stroke();
+    ctx.fillStyle = "#86efac";
+    ctx.font = "800 28px 'Noto Sans', sans-serif";
+    ctx.fillText(scene.right.label || "AFTER", 242, -88);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 44px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    wrapLines(scene.right.value || "", 360, ctx.font).slice(0, 3).forEach((l, li) => {
+      ctx.fillText(l, 242, -10 + li * 56);
+    });
+    ctx.restore();
+  } else if (layout === "cta") {
+    const sp = spring(clamp((localP - 0.05) / 0.22));
+    ctx.save();
+    ctx.translate(W / 2, 1080);
+    ctx.scale(0.84 + 0.16 * sp, 0.84 + 0.16 * sp);
+    const cg = ctx.createLinearGradient(-380, 0, 380, 0);
+    cg.addColorStop(0, TH.primary);
+    cg.addColorStop(1, TH.secondary);
+    rr(-390, -82, 780, 164, 82);
+    ctx.fillStyle = cg;
+    ctx.shadowColor = TH.primary;
+    ctx.shadowBlur = 34;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#070b14";
+    ctx.font = "900 44px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(scene.cta_text || "FOLLOW FOR DAILY TECH ⚡", 0, 2);
+    ctx.restore();
+  }
+
+  // Burned-in caption card in Instagram safe zone (above y=1440 caption overlay)
+  if (scene.caption) {
+    const cFont = "700 36px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    const cLines = wrapLines(scene.caption, 860, cFont).slice(0, 3);
+    const boxH = 56 + cLines.length * 52;
+    const boxY = 1495 - (boxH - 110) * 0.4;
+    rr(68, boxY, 944, boxH, 26);
+    ctx.fillStyle = "rgba(8,12,22,0.88)";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = cFont;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const firstY = boxY + boxH / 2 - ((cLines.length - 1) * 50) / 2;
+    cLines.forEach((ln, idx) => ctx.fillText(ln, W / 2, firstY + idx * 50));
+  }
+
+  ctx.restore();
+}
+
+window.renderFrame = function(t) {
+  const scenes = CONFIG.scenes || [];
+  const totalD = CONFIG.total_duration || 15;
+  const globalP = clamp(t / totalD);
+
+  ctx.fillStyle = TH.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Locate active scene + previous scene for smooth cross-dissolve
+  let activeIdx = scenes.length - 1;
+  for (let i = 0; i < scenes.length; i++) {
+    if (t >= scenes[i].start && t < scenes[i].end) {
+      activeIdx = i;
+      break;
+    }
+  }
+  const sc = scenes[activeIdx];
+  if (sc) {
+    const sDur = Math.max(0.01, sc.end - sc.start);
+    const localP = clamp((t - sc.start) / sDur);
+    const crossFade = 0.55;
+    if (activeIdx > 0 && t - sc.start < crossFade) {
+      const prev = scenes[activeIdx - 1];
+      drawCoverKenBurns(IMAGES[prev.image_uri], 1.0, prev.motion || "zoom_in", 1.0);
+      drawCoverKenBurns(IMAGES[sc.image_uri], localP, sc.motion || "zoom_in", (t - sc.start) / crossFade);
+    } else {
+      drawCoverKenBurns(IMAGES[sc.image_uri], localP, sc.motion || "zoom_in", 1.0);
+    }
+    // Slight subtle grid texture for motion-graphics polish
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.035)";
+    for (let x = 54; x < W; x += 72) {
+      for (let y = 54; y < H; y += 72) {
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+    ctx.restore();
+
+    drawSceneContent(sc, localP, t);
+  }
+
+  // Persistent Top Brand Pill
+  ctx.save();
+  ctx.font = "800 24px 'Noto Sans', sans-serif";
+  const bw = ctx.measureText(CONFIG.badge || "TECH DAILY").width + 64;
+  rr(W / 2 - bw / 2, 118, bw, 56, 28);
+  ctx.fillStyle = "rgba(8,12,22,0.82)";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = TH.primary;
+  ctx.stroke();
+  ctx.fillStyle = "#f8fafc";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(CONFIG.badge || "TECH DAILY", W / 2, 147);
+  ctx.restore();
+
+  // Subtle corner handle watermark
+  if (CONFIG.handle) {
+    ctx.save();
+    ctx.font = "700 22px 'Noto Sans', sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.68)";
+    ctx.textAlign = "right";
+    ctx.fillText(CONFIG.handle, W - 64, 1740);
+    ctx.restore();
+  }
+
+  // Bottom progress bar
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  ctx.fillRect(72, 1690, 936, 9);
+  const pg = ctx.createLinearGradient(72, 0, 1008, 0);
+  pg.addColorStop(0, TH.primary);
+  pg.addColorStop(0.5, TH.secondary);
+  pg.addColorStop(1, TH.accent);
+  ctx.fillStyle = pg;
+  ctx.fillRect(72, 1690, 936 * globalP, 9);
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>
