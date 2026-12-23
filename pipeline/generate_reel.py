@@ -210,7 +210,9 @@ def render_hybrid_reel(spec_path: Path, out_mp4: Path, fps: int = 30, crf: int =
             "total_duration": round(total_dur, 3),
             "scenes": scenes_out,
         }
-        tpl = TEMPLATE_HTML.read_text(encoding="utf-8")
+        style = (spec.get("style") or "hybrid").lower()
+        tpl_path = (PIPELINE_DIR / "neobrutalist_template.html") if style == "neobrutalist" else TEMPLATE_HTML
+        tpl = tpl_path.read_text(encoding="utf-8")
         inject = f"<script>window.REEL_CONFIG = {json.dumps(config, ensure_ascii=False)};</script>\n"
         resolved_html = workdir / "resolved.html"
         resolved_html.write_text(tpl.replace("<script>", inject + "<script>", 1), encoding="utf-8")

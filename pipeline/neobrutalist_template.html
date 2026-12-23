@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #faf6ed;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+  }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Neo-Brutalist Editorial / Cream-Paper Tech Card Style Engine
+// Warm dotted cream canvas + hard offset shadows + highlighter headlines +
+// tilted sticker tags + UI/Code mockups + word-by-word karaoke caption pill + live equalizer.
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const W = 1080, H = 1920;
+
+const CONFIG = window.REEL_CONFIG || {
+  badge: "TECH BRIEF",
+  handle: "TechDoseDaily",
+  total_duration: 18,
+  scenes: []
+};
+
+const PAL = {
+  bg: "#faf6ed",
+  ink: "#141414",
+  muted: "#52524e",
+  yellow: "#ffd83b",
+  coral: "#f05a37",
+  blue: "#2563eb",
+  mint: "#c8f7dc",
+  creamCard: "#fffdf7",
+  codeBg: "#111827",
+  green: "#10b981",
+};
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+const spring = x => {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  return 1 - Math.exp(-7.5 * x) * Math.cos(10 * x);
+};
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function neoBox(x, y, w, h, r, fill, border = PAL.ink, lw = 5, ox = 9, oy = 9) {
+  ctx.save();
+  // Hard offset shadow
+  rr(x + ox, y + oy, w, h, r);
+  ctx.fillStyle = PAL.ink;
+  ctx.fill();
+  // Main box
+  rr(x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = border;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBackground(t) {
+  ctx.fillStyle = PAL.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft pastel corner washes
+  const g1 = ctx.createRadialGradient(220, 260, 40, 220, 260, 620);
+  g1.addColorStop(0, "rgba(255, 216, 59, 0.24)");
+  g1.addColorStop(1, "rgba(255, 216, 59, 0)");
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, W, H);
+
+  const g2 = ctx.createRadialGradient(920, 1520, 40, 920, 1520, 640);
+  g2.addColorStop(0, "rgba(240, 90, 55, 0.16)");
+  g2.addColorStop(1, "rgba(240, 90, 55, 0)");
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, W, H);
+
+  const g3 = ctx.createRadialGradient(120, 1580, 40, 120, 1580, 500);
+  g3.addColorStop(0, "rgba(200, 247, 220, 0.35)");
+  g3.addColorStop(1, "rgba(200, 247, 220, 0)");
+  ctx.fillStyle = g3;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle dotted grid texture
+  ctx.fillStyle = "rgba(20, 20, 20, 0.10)";
+  for (let x = 36; x < W; x += 48) {
+    for (let y = 36; y < H; y += 48) {
+      ctx.beginPath();
+      ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Diagonal pastel tape strips on corners (signature zine touch!)
+  ctx.save();
+  ctx.translate(44, 240);
+  ctx.rotate(-0.26);
+  ctx.fillStyle = "rgba(255, 216, 59, 0.65)";
+  ctx.fillRect(-100, -18, 220, 36);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(1030, 1480);
+  ctx.rotate(0.22);
+  ctx.fillStyle = "rgba(240, 90, 55, 0.55)";
+  ctx.fillRect(-110, -18, 240, 36);
+  ctx.restore();
+}
+
+function wrapRichHeadline(segments, maxWidth, fontSize) {
+  // segments: [{text, highlight}]
+  const font = `900 ${fontSize}px 'Noto Sans Devanagari', 'Noto Sans', sans-serif`;
+  ctx.save();
+  ctx.font = font;
+  const words = [];
+  for (const seg of segments) {
+    const parts = (seg.text || "").split(/\s+/).filter(Boolean);
+    for (const p of parts) words.push({ word: p, hl: !!seg.highlight });
+  }
+  const lines = [];
+  let cur = [];
+  let curW = 0;
+  const spaceW = ctx.measureText(" ").width;
+  for (const item of words) {
+    const ww = ctx.measureText(item.word).width;
+    const addW = cur.length ? spaceW + ww : ww;
+    if (cur.length && curW + addW > maxWidth) {
+      lines.push(cur);
+      cur = [item];
+      curW = ww;
+    } else {
+      cur.push(item);
+      curW += addW;
+    }
+  }
+  if (cur.length) lines.push(cur);
+  ctx.restore();
+  return { lines, font, spaceW };
+}
+
+function drawRichHeadline(segments, x, y, maxWidth, fontSize, align = "left", enterP = 1) {
+  const { lines, font, spaceW } = wrapRichHeadline(segments, maxWidth, fontSize);
+  const lineH = fontSize * 1.24;
+  ctx.save();
+  ctx.font = font;
+  ctx.textBaseline = "middle";
+
+  lines.forEach((ln, li) => {
+    let totalW = 0;
+    const widths = ln.map(it => ctx.measureText(it.word).width);
+    totalW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, ln.length - 1);
+    let cursorX = align === "center" ? x - totalW / 2 : x;
+    const ly = y + li * lineH;
+
+    // Draw yellow highlighter bars behind contiguous highlighted words first
+    let i = 0;
+    while (i < ln.length) {
+      if (ln[i].hl) {
+        let j = i;
+        let runW = 0;
+        let startX = cursorX;
+        for (let k = 0; k < i; k++) startX += widths[k] + spaceW;
+        while (j < ln.length && ln[j].hl) {
+          runW += widths[j] + (j > i ? spaceW : 0);
+          j++;
+        }
+        const hlP = clamp((enterP - 0.15) / 0.45);
+        ctx.save();
+        ctx.fillStyle = PAL.yellow;
+        rr(startX - 10, ly - fontSize * 0.46, (runW + 20) * easeOutCubic(hlP), fontSize * 0.90, 10);
+        ctx.fill();
+        ctx.restore();
+        i = j;
+      } else {
+        i++;
+      }
+    }
+
+    // Draw text on top
+    let tx = cursorX;
+    ln.forEach((it, idx) => {
+      ctx.fillStyle = PAL.ink;
+      ctx.textAlign = "left";
+      ctx.fillText(it.word, tx, ly + 2);
+      tx += widths[idx] + spaceW;
+    });
+  });
+
+  ctx.restore();
+  return lines.length * lineH;
+}
+
+function drawStickerTag(text, x, y, bg = PAL.coral, color = "#ffffff", angle = -0.04, enterP = 1) {
+  ctx.save();
+  ctx.font = "900 30px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  const tw = ctx.measureText(text).width + 48;
+  const th = 58;
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  const s = 0.78 + 0.22 * clamp(enterP);
+  ctx.scale(s, s);
+  neoBox(-tw / 2, -th / 2, tw, th, 12, bg, PAL.ink, 4.5, 6, 6);
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 0, 2);
+  ctx.restore();
+}
+
+function drawTagPills(tags, startX, y, align = "left", enterP = 1) {
+  if (!tags || !tags.length) return;
+  const colors = [PAL.yellow, PAL.creamCard, PAL.mint];
+  ctx.save();
+  ctx.font = "800 24px 'Noto Sans', sans-serif";
+  const widths = tags.map(tg => ctx.measureText(tg).width + 42);
+  const gap = 16;
+  const totalW = widths.reduce((a, b) => a + b, 0) + gap * (tags.length - 1);
+  let cx = align === "center" ? startX - totalW / 2 : startX;
+  tags.forEach((tg, i) => {
+    const p = spring(clamp((enterP - i * 0.08) / 0.28));
+    if (p <= 0.01) { cx += widths[i] + gap; return; }
+    ctx.save();
+    ctx.translate(cx + widths[i] / 2, y + (1 - clamp(p)) * 26);
+    ctx.scale(0.86 + 0.14 * p, 0.86 + 0.14 * p);
+    neoBox(-widths[i] / 2, -26, widths[i], 52, 26, colors[i % colors.length], PAL.ink, 3.8, 5, 5);
+    ctx.fillStyle = PAL.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tg, 0, 1);
+    ctx.restore();
+    cx += widths[i] + gap;
+  });
+  ctx.restore();
+}
+
+function wrapText(text, maxWidth, font) {
+  ctx.save();
+  ctx.font = font;
+  const words = (text || "").split(/\s+/);
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line); line = w;
+    } else line = test;
+  }
+  if (line) lines.push(line);
+  ctx.restore();
+  return lines;
+}
+
+function drawTopChrome(idx, total, globalP) {
+  // Segmented story progress bars at very top
+  const barY = 74;
+  const padX = 64;
+  const gap = 10;
+  const totalW = W - padX * 2;
+  const segW = (totalW - gap * (total - 1)) / Math.max(1, total);
+
+  for (let i = 0; i < total; i++) {
+    const sx = padX + i * (segW + gap);
+    rr(sx, barY, segW, 9, 5);
+    ctx.fillStyle = "rgba(20,20,20,0.16)";
+    ctx.fill();
+    let fillF = 0;
+    if (i < idx) fillF = 1;
+    else if (i === idx) {
+      const sc = CONFIG.scenes[i];
+      fillF = clamp((globalP * CONFIG.total_duration - sc.start) / Math.max(0.01, sc.end - sc.start));
+    }
+    if (fillF > 0) {
+      rr(sx, barY, segW * fillF, 9, 5);
+      ctx.fillStyle = PAL.ink;
+      ctx.fill();
+    }
+  }
+
+  // Left pill: • TECH BRIEF with subtle coral hard shadow
+  ctx.save();
+  const badgeText = `• ${CONFIG.badge || "TECH BRIEF"}`;
+  ctx.font = "900 26px 'Noto Sans', sans-serif";
+  const bw = ctx.measureText(badgeText).width + 58;
+  rr(64 + 6, 114 + 6, bw, 58, 29);
+  ctx.fillStyle = PAL.coral;
+  ctx.fill();
+  rr(64, 114, bw, 58, 29);
+  ctx.fillStyle = PAL.ink;
+  ctx.fill();
+  ctx.fillStyle = PAL.yellow;
+  ctx.beginPath(); ctx.arc(96, 143, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(CONFIG.badge || "TECH BRIEF", 118, 144);
+  ctx.restore();
+
+  // Right slide counter pill: 01 / 04
+  const counter = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  neoBox(W - 64 - 148, 114, 148, 58, 29, PAL.creamCard, PAL.ink, 4, 5, 5);
+  ctx.fillStyle = PAL.ink;
+  ctx.font = "900 26px 'Noto Sans', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(counter, W - 64 - 74, 144);
+}
+
+function drawKaraokeCaption(captionText, localP, t) {
+  const words = (captionText || "").split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+
+  // Pick active word index proportional to scene progress
+  const activeIdx = Math.min(words.length - 1, Math.floor(clamp(localP / 0.94) * words.length));
+  // Show a rolling window of ~6 words around activeIdx (clean viral style!)
+  const winSize = 6;
+  const start = Math.floor(activeIdx / winSize) * winSize;
+  const shown = words.slice(start, start + winSize);
+  const localActive = activeIdx - start;
+
+  // Dark rounded caption bar
+  const boxX = 64, boxY = 1520, boxW = 952, boxH = 166;
+  neoBox(boxX, boxY, boxW, boxH, 32, PAL.ink, PAL.ink, 4, 0, 10);
+
+  const font = "800 40px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+  ctx.save();
+  ctx.font = font;
+  ctx.textBaseline = "middle";
+
+  // Split window across up to 2 lines cleanly
+  const lines = [];
+  let cur = [], curW = 0;
+  const spaceW = 20;
+  shown.forEach((w, i) => {
+    const ww = ctx.measureText(w).width + (i === localActive ? 22 : 0);
+    if (cur.length && curW + spaceW + ww > boxW - 96) {
+      lines.push(cur);
+      cur = [{ w, i, ww }];
+      curW = ww;
+    } else {
+      cur.push({ w, i, ww });
+      curW += (cur.length > 1 ? spaceW : 0) + ww;
+    }
+  });
+  if (cur.length) lines.push(cur);
+
+  const firstY = boxY + boxH / 2 - ((lines.length - 1) * 62) / 2;
+  lines.forEach((ln, li) => {
+    const lwTotal = ln.reduce((a, b) => a + b.ww, 0) + spaceW * Math.max(0, ln.length - 1);
+    let cx = W / 2 - lwTotal / 2;
+    const ly = firstY + li * 62;
+    ln.forEach(item => {
+      if (item.i === localActive) {
+        rr(cx - 2, ly - 29, item.ww + 4, 58, 12);
+        ctx.fillStyle = PAL.yellow;
+        ctx.fill();
+        ctx.fillStyle = PAL.ink;
+        ctx.textAlign = "center";
+        ctx.fillText(item.w, cx + item.ww / 2, ly + 2);
+      } else if (item.i < localActive) {
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText(item.w, cx + item.ww / 2, ly + 2);
+      } else {
+        ctx.fillStyle = "rgba(255,255,255,0.42)";
+        ctx.textAlign = "center";
+        ctx.fillText(item.w, cx + item.ww / 2, ly + 2);
+      }
+      cx += item.ww + spaceW;
+    });
+  });
+  ctx.restore();
+
+  // Footer watermark + animated coral equalizer bars
+  ctx.save();
+  ctx.fillStyle = PAL.ink;
+  ctx.font = "900 28px 'Noto Sans', sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(CONFIG.handle || "TechDoseDaily", 68, 1766);
+
+  // Equalizer bars on right
+  const eqX = W - 180;
+  for (let i = 0; i < 6; i++) {
+    const bh = 16 + Math.abs(Math.sin(t * 7.5 + i * 1.15)) * 34;
+    rr(eqX + i * 19, 1766 - bh / 2, 11, bh, 5);
+    ctx.fillStyle = i % 2 === 0 ? PAL.coral : PAL.ink;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawScene(sc, localP, t) {
+  const enter = spring(clamp(localP / 0.22));
+  const layout = sc.layout || "cover";
+
+  if (layout === "cover") {
+    // Bold editorial cover slide like panel 1 of user's reference!
+    drawStickerTag(sc.sticker || "WAIT! RUKO ZARA", 260, 560, PAL.coral, "#ffffff", -0.055, enter);
+
+    const hlUsed = drawRichHeadline(
+      sc.headline_segments || [{ text: sc.headline || "", highlight: false }],
+      72, 680, 936, 94, "left", enter
+    );
+
+    if (sc.subtext) {
+      const sFont = "700 40px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+      const slines = wrapText(sc.subtext, 910, sFont);
+      ctx.save();
+      ctx.font = sFont;
+      ctx.fillStyle = PAL.muted;
+      ctx.textAlign = "left";
+      slines.slice(0, 3).forEach((ln, li) => ctx.fillText(ln, 76, 680 + hlUsed + 54 + li * 54));
+      ctx.restore();
+    }
+
+    drawTagPills(sc.tags || [], 74, 1190, "left", localP * 3.0);
+
+    // Dark CTA pill button
+    if (sc.pill_cta) {
+      const bp = spring(clamp((localP - 0.14) / 0.24));
+      ctx.save();
+      ctx.translate(W / 2, 1345);
+      ctx.scale(0.85 + 0.15 * bp, 0.85 + 0.15 * bp);
+      ctx.font = "900 32px 'Noto Sans', sans-serif";
+      const pw = ctx.measureText(sc.pill_cta).width + 84;
+      rr(-pw / 2 + 5, -36 + 5, pw, 72, 36);
+      ctx.fillStyle = PAL.yellow; ctx.fill();
+      rr(-pw / 2, -36, pw, 72, 36);
+      ctx.fillStyle = PAL.ink; ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(sc.pill_cta, 0, 2);
+      ctx.restore();
+    }
+  } else if (layout === "tool_card") {
+    // Numbered tool card like panel 2 (Perplexity AI)
+    const numBg = sc.accent_color || PAL.blue;
+    ctx.save();
+    ctx.translate(0, (1 - clamp(enter)) * 28);
+    neoBox(72, 345, 98, 98, 22, numBg, PAL.ink, 5, 7, 7);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 46px 'Noto Sans', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(sc.number || "01", 121, 396);
+
+    ctx.fillStyle = PAL.coral;
+    ctx.font = "900 24px 'Noto Sans', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText((sc.kicker || "SMART TOOL").toUpperCase(), 196, 364);
+
+    drawRichHeadline(
+      sc.headline_segments || [{ text: sc.headline || "", highlight: true }],
+      196, 412, 810, 62, "left", enter
+    );
+
+    // Search-UI white neo-brutalist card
+    neoBox(72, 505, 936, 470, 30, PAL.creamCard, PAL.ink, 5.5, 11, 11);
+    // Search input box
+    rr(108, 545, 864, 86, 18);
+    ctx.fillStyle = "#f4efe4"; ctx.fill();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = PAL.ink; ctx.stroke();
+    ctx.fillStyle = PAL.ink;
+    ctx.font = "700 30px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(`🔍  ${sc.query || "Search anything..."}`, 136, 590);
+
+    // 3 result rows popping in smoothly
+    (sc.items || []).slice(0, 3).forEach((item, idx) => {
+      const rp = spring(clamp((localP - (0.08 + idx * 0.14)) / 0.2));
+      if (rp <= 0.01) return;
+      const ry = 665 + idx * 96;
+      ctx.save();
+      ctx.globalAlpha = clamp(rp * 1.4);
+      ctx.translate((1 - clamp(rp)) * 60, 0);
+      rr(108, ry, 864, 78, 16);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = PAL.ink; ctx.stroke();
+
+      rr(128, ry + 15, 48, 48, 12);
+      ctx.fillStyle = numBg; ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 26px 'Noto Sans', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(idx + 1), 152, ry + 40);
+
+      ctx.fillStyle = PAL.ink;
+      ctx.font = "700 30px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(item, 198, ry + 40);
+      ctx.restore();
+    });
+
+    // Bright yellow takeaway callout box
+    if (sc.callout) {
+      const cp = spring(clamp((localP - 0.16) / 0.24));
+      ctx.save();
+      ctx.globalAlpha = clamp(cp * 1.5);
+      neoBox(72, 1025, 936, 210, 26, PAL.yellow, PAL.ink, 5.5, 10, 10);
+      const cf = "800 38px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+      const clines = wrapText(sc.callout, 850, cf).slice(0, 3);
+      ctx.fillStyle = PAL.ink;
+      ctx.font = cf;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      const fy = 1130 - ((clines.length - 1) * 50) / 2;
+      clines.forEach((cl, li) => ctx.fillText(cl, 114, fy + li * 50));
+      ctx.restore();
+    }
+
+    drawTagPills(sc.tags || [], 74, 1320, "left", localP * 2.8);
+    ctx.restore();
+  } else if (layout === "code_card") {
+    // Dark macOS code editor card like panel 3 (Cursor AI Editor)
+    const numBg = sc.accent_color || PAL.coral;
+    ctx.save();
+    ctx.translate(0, (1 - clamp(enter)) * 28);
+    neoBox(72, 345, 98, 98, 22, numBg, PAL.ink, 5, 7, 7);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 46px 'Noto Sans', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(sc.number || "02", 121, 396);
+
+    ctx.fillStyle = PAL.coral;
+    ctx.font = "900 24px 'Noto Sans', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText((sc.kicker || "TECH MAGIC").toUpperCase(), 196, 364);
+
+    drawRichHeadline(
+      sc.headline_segments || [{ text: sc.headline || "", highlight: true }],
+      196, 412, 810, 62, "left", enter
+    );
+
+    // Code window
+    neoBox(72, 505, 936, 470, 30, PAL.codeBg, PAL.ink, 5.5, 11, 11);
+    // Traffic dots
+    ["#ef4444", "#f59e0b", "#22c55e"].forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(124 + i * 34, 558, 11, 0, Math.PI * 2); ctx.fill();
+    });
+
+    const codeLines = sc.code_lines || [
+      "const app = ai.scanProject();",
+      "const bug = app.findError();",
+      "await app.fixWithOneClick();",
+      "// Clean & tested in 2.4s!"
+    ];
+    ctx.font = "600 30px 'Noto Sans Mono', monospace";
+    ctx.textAlign = "left";
+    codeLines.forEach((ln, li) => {
+      const reveal = clamp((localP - li * 0.12) / 0.18);
+      if (reveal <= 0) return;
+      const chars = Math.ceil(ln.length * reveal);
+      const colors = ["#93c5fd", "#e5e7eb", "#6ee7b7", "#fcd34d"];
+      ctx.fillStyle = ln.trim().startsWith("//") ? "#6ee7b7" : colors[li % colors.length];
+      ctx.fillText(ln.slice(0, chars), 116, 650 + li * 66);
+    });
+
+    // Tilted AUTO-FIXED badge
+    if (sc.status_badge && localP > 0.35) {
+      drawStickerTag(sc.status_badge, 800, 900, PAL.green, "#052e16", -0.06, spring((localP - 0.35) / 0.25));
+    }
+
+    // Yellow takeaway box
+    if (sc.callout) {
+      neoBox(72, 1025, 936, 210, 26, PAL.yellow, PAL.ink, 5.5, 10, 10);
+      const cf = "800 38px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+      const clines = wrapText(sc.callout, 850, cf).slice(0, 3);
+      ctx.fillStyle = PAL.ink;
+      ctx.font = cf;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      const fy = 1130 - ((clines.length - 1) * 50) / 2;
+      clines.forEach((cl, li) => ctx.fillText(cl, 114, fy + li * 50));
+    }
+
+    drawTagPills(sc.tags || [], 74, 1320, "left", localP * 2.8);
+    ctx.restore();
+  } else if (layout === "cta") {
+    // End slide like panel 4 (Save / Like / Share + Follow CTA)
+    drawStickerTag(sc.sticker || "PASAND AAYA?", W / 2, 465, PAL.coral, "#ffffff", -0.04, enter);
+    const hlUsed = drawRichHeadline(
+      sc.headline_segments || [{ text: "Reel ", highlight: false }, { text: "Save Kar Lo", highlight: true }, { text: " Abhi!", highlight: false }],
+      W / 2, 585, 900, 88, "center", enter
+    );
+    if (sc.subtext) {
+      const sf = "700 36px 'Noto Sans Devanagari', 'Noto Sans', sans-serif";
+      const sls = wrapText(sc.subtext, 840, sf).slice(0, 2);
+      ctx.fillStyle = PAL.muted;
+      ctx.font = sf;
+      ctx.textAlign = "center";
+      sls.forEach((ln, li) => ctx.fillText(ln, W / 2, 585 + hlUsed + 28 + li * 48));
+    }
+
+    // 3 chunky square buttons: SAVE / LIKE / SHARE with crisp vector icons
+    const btns = ["SAVE", "LIKE", "SHARE"];
+    btns.forEach((label, i) => {
+      const bx = W / 2 - 260 + i * 260;
+      const bp = spring(clamp((localP - i * 0.08) / 0.25));
+      ctx.save();
+      ctx.translate(bx, 1085);
+      ctx.scale(0.8 + 0.2 * bp, 0.8 + 0.2 * bp);
+      neoBox(-104, -86, 208, 172, 28, PAL.creamCard, PAL.ink, 5, 7, 7);
+
+      ctx.strokeStyle = PAL.ink;
+      ctx.lineWidth = 5;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      if (label === "SAVE") {
+        ctx.beginPath();
+        ctx.moveTo(-20, -48); ctx.lineTo(20, -48); ctx.lineTo(20, 4);
+        ctx.lineTo(0, -10); ctx.lineTo(-20, 4); ctx.closePath();
+        ctx.stroke();
+      } else if (label === "LIKE") {
+        ctx.fillStyle = PAL.coral;
+        ctx.beginPath();
+        ctx.moveTo(0, 2);
+        ctx.bezierCurveTo(-34, -20, -34, -48, -14, -48);
+        ctx.bezierCurveTo(-5, -48, 0, -40, 0, -35);
+        ctx.bezierCurveTo(0, -40, 5, -48, 14, -48);
+        ctx.bezierCurveTo(34, -48, 34, -20, 0, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-26, -24); ctx.lineTo(24, -46); ctx.lineTo(8, 4);
+        ctx.lineTo(-2, -16); ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-2, -16); ctx.lineTo(24, -46); ctx.stroke();
+      }
+
+      ctx.fillStyle = PAL.ink;
+      ctx.font = "900 28px 'Noto Sans', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(label, 0, 46);
+      ctx.restore();
+    });
+
+    // Big coral FOLLOW pill
+    const fp = spring(clamp((localP - 0.2) / 0.26));
+    ctx.save();
+    ctx.translate(W / 2, 1320);
+    ctx.scale(0.86 + 0.14 * fp, 0.86 + 0.14 * fp);
+    const ctaText = `FOLLOW ${CONFIG.handle || "TechDoseDaily"}`;
+    ctx.font = "900 42px 'Noto Sans', sans-serif";
+    const cw = Math.max(760, ctx.measureText(ctaText).width + 110);
+    neoBox(-cw / 2, -58, cw, 116, 58, PAL.coral, PAL.ink, 5.5, 9, 9);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(ctaText, 0, 2);
+    ctx.restore();
+  }
+}
+
+window.renderFrame = function(t) {
+  const scenes = CONFIG.scenes || [];
+  const totalD = CONFIG.total_duration || 18;
+  const globalP = clamp(t / totalD);
+
+  drawBackground(t);
+
+  let idx = scenes.length - 1;
+  for (let i = 0; i < scenes.length; i++) {
+    if (t >= scenes[i].start && t < scenes[i].end) { idx = i; break; }
+  }
+  const sc = scenes[idx];
+  if (sc) {
+    const localP = clamp((t - sc.start) / Math.max(0.01, sc.end - sc.start));
+    drawTopChrome(idx, scenes.length, globalP);
+    drawScene(sc, localP, t);
+    drawKaraokeCaption(sc.caption || sc.narration || "", localP, t);
+  }
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>

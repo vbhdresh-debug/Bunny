@@ -16,3 +16,4 @@ Every scheduled run produces:
 | 8 | **Timeline Evolution Strip** | Tech history / year-over-year leaps | Horizontal glowing timeline scrolling smoothly from past to 2026 |
 | 9 | **Interactive Quiz Hook + Reveal** | Fun engagement reels | 3-second countdown timer asking viewer to guess before answer pops |
 | 10 | **App UI Product Walkthrough** | New AI tools & phone features | Simulated floating smartphone mockup highlighting exact taps & menus |
+| 11 | **Neo-Brutalist Editorial (Cream Paper Cards)** ⭐ | Top AI tools, tips lists, tech briefs | Warm dotted cream canvas, hard black offset shadows, yellow highlighter headlines, tilted sticker tags, UI/code mockups, word-by-word yellow karaoke captions & live equalizer (`"style": "neobrutalist"` via `pipeline/neobrutalist_template.html`) |

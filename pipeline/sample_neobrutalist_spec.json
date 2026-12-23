@@ -1,0 +1,71 @@
+{
+  "style": "neobrutalist",
+  "badge": "TECH BRIEF",
+  "handle": "TechDoseDaily",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+8%",
+  "music_vol": 0.14,
+  "scenes": [
+    {
+      "layout": "cover",
+      "sticker": "WAIT! RUKO ZARA",
+      "headline_segments": [
+        { "text": "2 ", "highlight": false },
+        { "text": "Secret AI Tools", "highlight": true },
+        { "text": " Jo Life Easy Kar Denge", "highlight": false }
+      ],
+      "subtext": "Sach mein yaar, ghanton ka kaam ab kuch minutes mein!",
+      "tags": ["FREE TO TRY", "10X FAST", "2026 PICKS"],
+      "pill_cta": "END TAK DEKHO ↓",
+      "caption": "Arre bhai! Ruko zara! Aaj main tumhe batata hoon 2 solid AI tools",
+      "narration": "अरे भाई, रुको ज़रा! आज मैं तुम्हें बताता हूँ दो ऐसे सीक्रेट एआई टूल्स, जो घंटों का काम मिनटों में कर देंगे!"
+    },
+    {
+      "layout": "tool_card",
+      "number": "01",
+      "accent_color": "#2563eb",
+      "kicker": "SMART SEARCH",
+      "headline_segments": [{ "text": "Perplexity AI", "highlight": true }],
+      "query": "Best budget laptop 2026 India...",
+      "items": [
+        "Real-time Web Sources",
+        "Zero Spam / No Ads",
+        "Direct Short Summary"
+      ],
+      "callout": "Google pe 10 links kholne ki zaroorat nahi — seedha exact answer milta hai verified sources ke saath!",
+      "tags": ["NO ADS", "LIVE SOURCES", "FREE PLAN"],
+      "caption": "Google pe 10 links kholne ka jhanjhat khatam! Seedha exact answer",
+      "narration": "पहला, परप्लेक्सिटी एआई! गूगल पर दस लिंक खोलने का झंझट खत्म — सीधा सटीक जवाब मिलता है वेरिफाइड सोर्स के साथ!"
+    },
+    {
+      "layout": "code_card",
+      "number": "02",
+      "accent_color": "#f05a37",
+      "kicker": "CODING MAGIC",
+      "headline_segments": [{ "text": "Cursor AI Editor", "highlight": true }],
+      "code_lines": [
+        "const app = ai.scanProject();",
+        "const bug = app.findError();",
+        "await app.fixWithOneClick();",
+        "// Clean & tested in 2.4s!"
+      ],
+      "status_badge": "AUTO-FIXED ✓",
+      "callout": "Tumhara poora codebase samajh ke smart auto-complete aur bugs turant fix kar deta hai!",
+      "tags": ["FOR DEVS", "AUTO DEBUG", "VS CODE BASED"],
+      "caption": "Cursor AI! Yeh tumhara poora codebase samajh ke bugs fix karta hai",
+      "narration": "दूसरा, कर्सर एआई एडिटर! यह तुम्हारा पूरा कोडबेस समझकर बग्स तुरंत फिक्स कर देता है!"
+    },
+    {
+      "layout": "cta",
+      "sticker": "PASAND AAYA?",
+      "headline_segments": [
+        { "text": "Reel ", "highlight": false },
+        { "text": "Save Kar Lo", "highlight": true },
+        { "text": " Abhi!", "highlight": false }
+      ],
+      "subtext": "Roz subah 6 baje aur shaam 6 baje aise hi solid Tech updates ke liye follow karo.",
+      "caption": "Abhi save kar lo aur TechDoseDaily ko follow karna mat bhoolna!",
+      "narration": "वीडियो पसंद आया तो अभी सेव कर लो और टेक डोज़ डेली को फॉलो कर लो!"
+    }
+  ]
+}

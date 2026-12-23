@@ -22,7 +22,8 @@ bash pipeline/setup.sh
 python3 pipeline/generate_reel.py --spec path/to/spec.json --out path/to/reel.mp4
 ```
 
-- `pipeline/hybrid_template.html` — 1080×1920 Canvas engine blending Ken Burns AI backdrops with spring-animated motion-graphics cards (`hero`, `bullets`, `stat`, `mini_chart`, `compare`, `cta`).
-- `pipeline/generate_reel.py` — per-scene synced Hindi TTS voiceover + non-truncating audio mixer + frame-accurate Playwright → FFmpeg encoder.
+- `pipeline/hybrid_template.html` — 1080×1920 dark Canvas engine blending Ken Burns AI backdrops with spring-animated motion-graphics cards (`hero`, `bullets`, `stat`, `mini_chart`, `compare`, `cta`).
+- `pipeline/neobrutalist_template.html` — 1080×1920 **Neo-Brutalist Editorial + Kinetic Karaoke** cream-paper card engine with hard shadows, yellow highlighter headlines, UI/code mockups, word-by-word karaoke captions & live equalizer (`"style": "neobrutalist"`).
+- `pipeline/generate_reel.py` — per-scene synced Hindi TTS voiceover + non-truncating audio mixer + frame-accurate Playwright → FFmpeg encoder (`TechDoseDaily` watermark default).
 - `pipeline/style_rotation.md` — rotating daily bonus style-mix suggestion guide.
 - `reels/YYYY-MM-DD/morning/` & `reels/YYYY-MM-DD/evening/` — daily generated reels, bonus style samples, and `caption.txt`.
