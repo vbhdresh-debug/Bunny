@@ -1,8 +1,8 @@
 # Daily Style & Mix Suggestion Rotation
 
 Every scheduled run produces:
-1. **Regular 90-second Reel** using the approved **multi-style hybrid engine** (`pipeline/generate_reel.py`): primarily **AI Images (Ken Burns) + Motion Graphics & Product Demo UI**, and **freely mixing ANY of the 5 styles** (Manim-style explainer graphs/diagrams, animated bar-chart race segments, before/after split-screen edits, kinetic typography, and cinematic AI images) whenever it best fits the topic! Match theme preset to the topic (`breaking_news` for 6:00 AM IST AI/Tech News, `gadget_tips` for 6:00 PM IST Mobile/Gadget Tips, or `chart_mix` / `explainer_mix` / `before_after`).
-2. **Bonus 15–20s Style-Mix Suggestion Sample** exploring a fresh visual combination from this rotation (track the last used number in `reels/HISTORY.md` so suggestions never repeat back-to-back!):
+1. **Regular 90-second Informational Reel** using **`"style": "neobrutalist"`** (`pipeline/neobrutalist_template.html`) as the **primary default style** — warm dotted cream-paper editorial cards, hard black offset shadows, yellow highlighter headlines, tilted sticker tags, UI/code mockups, word-by-word yellow karaoke captions, and live equalizer (`TechDoseDaily` watermark). When a topic strongly benefits from AI visuals, Manim graphs, animated bar charts, or Before/After comparisons, you may also mix `"style": "hybrid"` (`pipeline/hybrid_template.html`).
+2. **Bonus 15–20s Style-Mix Suggestion Sample** (ALWAYS included on every run!) exploring a fresh visual combination from this rotation (track the last used number in `reels/HISTORY.md` so suggestions never repeat back-to-back!):
 
 | # | Experimental Mix | Best Topic Match | Visual Signature |
 |---|---|---|---|
