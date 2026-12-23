@@ -206,7 +206,7 @@ def render_hybrid_reel(spec_path: Path, out_mp4: Path, fps: int = 30, crf: int =
         config = {
             "badge": spec.get("badge", "TECH & AI DAILY"),
             "theme": spec.get("theme", "breaking_news"),
-            "handle": spec.get("handle", "@tech.reels.hi"),
+            "handle": spec.get("handle", "TechDoseDaily"),
             "total_duration": round(total_dur, 3),
             "scenes": scenes_out,
         }

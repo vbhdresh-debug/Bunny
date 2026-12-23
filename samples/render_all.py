@@ -212,14 +212,14 @@ def render_ffmpeg_editing_sample(out_mp4: Path):
             "accent": "#22c55e",
             "title": "<span>Before vs After</span> Auto-Edit",
             "caption": "1 Raw clip से Auto Cut, Merge, Transition,<br>Color Grade, Watermark और Subtitles!",
-            "watermark": "@tech.reels.hi",
+            "watermark": "TechDoseDaily",
         },
         {
             "badge": "STYLE 05 • FFMPEG AUTOMATION",
             "accent": "#38bdf8",
             "title": "Auto <span>Cut • Grade • Brand</span>",
             "caption": "सिर्फ़ 1 command से Reel पूरी तरह<br>Instagram-ready 1080×1920 में तैयार! ⚡",
-            "watermark": "@tech.reels.hi",
+            "watermark": "TechDoseDaily",
         },
     ]
     # Custom split-screen labels PNG
