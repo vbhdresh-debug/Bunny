@@ -1,0 +1,47 @@
+{
+  "style": "hybrid",
+  "badge": "STYLE MIX #1: AI BACKDROP + MOTION",
+  "theme": "breaking_news",
+  "handle": "TechDoseDaily",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+8%",
+  "music_vol": 0.16,
+  "scenes": [
+    {
+      "layout": "hero",
+      "duration": 5.5,
+      "image": "assets/cyber_shield.jpg",
+      "motion": "zoom_in",
+      "kicker": "STYLE MIX #1 PREVIEW",
+      "headline": "AI Binary Patching Revealed",
+      "caption": "AI ab bina source code ke seedha binary software scan aur patch karega!",
+      "narration": "देखो भाई! ओपन-एआई का नया मॉडल बिना सोर्स कोड के सीधे बाइनरी सॉफ्टवेयर पैच करेगा!"
+    },
+    {
+      "layout": "mini_chart",
+      "duration": 6.5,
+      "image": "assets/neural_matrix.jpg",
+      "motion": "pan_right",
+      "kicker": "EXPLOITBENCH PLUS (DEC 2026)",
+      "headline": "AI Cyber Patch Success Rate",
+      "bars": [
+        { "label": "GPT-6.2 Cyber", "value": 82.7, "display": "82.7%", "color": "#10b981" },
+        { "label": "Gemini Titanium", "value": 63.5, "display": "63.5%", "color": "#3b82f6" },
+        { "label": "Mythos 5.2", "value": 36.5, "display": "36.5%", "color": "#f59e0b" }
+      ],
+      "caption": "ExploitBench Plus pe 82.7% success — Gemini Titanium se kaafi aage!",
+      "narration": "एक्सप्लॉइट-बेंच प्लस टेस्ट में 82.7% सक्सेस के साथ इसने सारे पुराने रिकॉर्ड्स तोड़ दिए!"
+    },
+    {
+      "layout": "cta",
+      "duration": 5.0,
+      "image": "assets/server_grid.jpg",
+      "motion": "zoom_out",
+      "kicker": "FUTURE TECH BRIEF",
+      "headline": "Daily Tech Updates",
+      "cta_text": "FOLLOW TECHDOSEDAILY ⚡",
+      "caption": "Roz subah 6 AM aur shaam 6 PM fresh tech content ke liye follow karo!",
+      "narration": "डेली टेक और एआई के ऐसे ही सॉलिड अपडेट्स के लिए टेक डोज़ डेली को फॉलो करो!"
+    }
+  ]
+}

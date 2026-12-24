@@ -1,0 +1,210 @@
+{
+  "style": "neobrutalist",
+  "badge": "BREAKING AI NEWS",
+  "handle": "TechDoseDaily",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+8%",
+  "music_vol": 0.16,
+  "scenes": [
+    {
+      "layout": "cover",
+      "duration": 8.5,
+      "sticker": "BREAKING 2026",
+      "headline_segments": [
+        { "text": "OpenAI Ka Naya ", "highlight": false },
+        { "text": "GPT-6.2 Cyber!", "highlight": true }
+      ],
+      "subtext": "Bina source code ke binary software & firmware patch karne wala pehla AI!",
+      "tags": ["AI ARMS RACE", "DEC 2026", "EXCLUSIVE"],
+      "pill_cta": "END TAK DEKHO ↓",
+      "caption": "OpenAI ne launch kiya GPT-6.2 Cyber! Bina source code ke binary patch karega!",
+      "narration": "अरे भाई! टेक दुनिया में बहुत बड़ा धमाका हुआ है! ओपन-एआई ने बिल्कुल नया जीपीटी 6.2 साइबर मॉडल लॉन्च कर दिया है, जो बिना सोर्स कोड देखे सीधे बाइनरी सॉफ्टवेयर और फर्मवेयर को स्कैन करके बग्स फिक्स कर सकता है!"
+    },
+    {
+      "layout": "tool_card",
+      "duration": 9.0,
+      "number": "01",
+      "accent_color": "#2563eb",
+      "kicker": "REVOLUTIONARY TECH",
+      "headline_segments": [
+        { "text": "Binary & Firmware ", "highlight": false },
+        { "text": "Patching", "highlight": true }
+      ],
+      "query": "Scanning raw compiled binary & firmware...",
+      "items": [
+        "Source code ki zaroorat bilkul nahi",
+        "Router & IoT firmware deep audit",
+        "Zero-day exploit detection in minutes"
+      ],
+      "callout": "Pehle developers ko hafte lagte the bug trace karne mein, ab AI compiled files padhke binary patch bana deta hai!",
+      "tags": ["ZERO-DAY FIX", "FIRMWARE SCAN", "DAYBREAK RED"],
+      "caption": "Pehle developers ko hafte lagte the, ab AI compiled files padhke binary patch bana deta hai",
+      "narration": "सोचो, पहले इंजीनियर्स को किसी छिपे हुए ज़ीरो-डे बग को ढूँढने में हफ़्तों लग जाते थे। पर जीपीटी 6.2 साइबर सीधे राउटर, आईओटी डिवाइसेज़ और कंपाइल्ड ऐप्स की बाइनरी फाइल्स को रिवर्स-इंजीनियर करके तुरंत पैच तैयार कर देता है!"
+    },
+    {
+      "layout": "code_card",
+      "duration": 9.0,
+      "number": "02",
+      "accent_color": "#10b981",
+      "kicker": "VERIFIED BENCHMARK",
+      "headline_segments": [
+        { "text": "ExploitBench Plus: ", "highlight": false },
+        { "text": "82.7% Score!", "highlight": true }
+      ],
+      "code_lines": [
+        "// Benchmark: ExploitBench Plus (Dec 2026)",
+        "const gpt62_cyber = 82.7; // Top score",
+        "const gemini_titanium = 63.5;",
+        "const mythos_52 = 36.5;",
+        "// Automated vulnerability & patch validation"
+      ],
+      "status_badge": "VERIFIED 82.7% ✓",
+      "callout": "ExploitBench Plus pe 82.7% score kiya — Gemini Titanium ke 63.5% ko kaafi peeche chhod diya!",
+      "tags": ["82.7% SCORE", "VERIFIED DATA", "NEW RECORD"],
+      "caption": "ExploitBench Plus pe 82.7% score kiya — Gemini Titanium ke 63.5% se aage!",
+      "narration": "और इसके नंबर्स देखो भाई! ऑफिशियल एक्प्लॉइट-बेंच प्लस टेस्ट में जीपीटी 6.2 साइबर ने 82.7% का रिकॉर्ड स्कोर बनाया है, जबकि गूगल का जेमिनी टाइटेनियम 63.5% पर रहा। यह अब तक का सबसे बड़ा जंप है!"
+    },
+    {
+      "layout": "tool_card",
+      "duration": 9.0,
+      "number": "03",
+      "accent_color": "#f05a37",
+      "kicker": "ANTHROPIC'S COUNTER",
+      "headline_segments": [
+        { "text": "Claude Opus 5.6 ", "highlight": true },
+        { "text": "Safeguards", "highlight": false }
+      ],
+      "query": "Anthropic updated Claude Constitution...",
+      "items": [
+        "Claude Opus 5.6 & Sonnet 5.6 launched",
+        "60% reduction in false-alarm alerts",
+        "Mandatory human check before actions"
+      ],
+      "callout": "Anthropic ne bhi models supercharge kiye aur updated Constitution guardrails lagaye!",
+      "tags": ["CLAUDE 5.6", "DEFENSE TIER", "DEC 22 2026"],
+      "caption": "Anthropic ne bhi Claude Opus 5.6 launch karke cyber safeguards aur constitution guardrails tight kiye",
+      "narration": "उधर दूसरी तरफ एंथ्रोपिक भी पीछे नहीं रहा! उन्होंने भी क्लाउड ओपस 5.6 और सॉनेट 5.6 रोलआउट किए हैं। इसमें डिफेन्स एक्सेस टियर में 60% कम फाल्स पॉजिटिव्स होंगे और मॉडल को बिना इंसान की पुष्टि के कोई एक्शन लेने की इजाज़त नहीं होगी।"
+    },
+    {
+      "layout": "tool_card",
+      "duration": 9.0,
+      "number": "04",
+      "accent_color": "#8b5cf6",
+      "kicker": "INDEPENDENT AUDIT",
+      "headline_segments": [
+        { "text": "METR 2-Month Audit: ", "highlight": false },
+        { "text": "861 Test Runs", "highlight": true }
+      ],
+      "query": "Evaluating autonomous AI agent oversight...",
+      "items": [
+        "METR evaluated Anthropic internal agents",
+        "861 realistic test attacks injected",
+        "Autonomous agent monitoring needs upgrade"
+      ],
+      "callout": "Independent evaluator METR ne kaha: jaise jaise AI agents smart honge, oversight double karna padega!",
+      "tags": ["METR REPORT", "AI OVERSIGHT", "AGENT SAFETY"],
+      "caption": "Independent evaluator METR ne Anthropic par 2 mahine ki audit report release ki",
+      "narration": "लेकिन इसी बीच इंडिपेंडेंट इवैल्युएटर METR की ताज़ा रिपोर्ट ने सबको चौंका दिया! उन्होंने कंपनी के अंदर 861 सिमुलेटेड अटैक्स टेस्ट किए और बताया कि जैसे-जैसे एजेंट्स स्मार्ट हो रहे हैं, उनकी निगरानी के नियम भी दोगुने सख्त करने पड़ेंगे!"
+    },
+    {
+      "layout": "code_card",
+      "duration": 8.5,
+      "number": "05",
+      "accent_color": "#f59e0b",
+      "kicker": "INDUSTRY WARNING",
+      "headline_segments": [
+        { "text": "Satya Nadella: ", "highlight": false },
+        { "text": "No Permanent AI Tax!", "highlight": true }
+      ],
+      "code_lines": [
+        "// Microsoft CEO Warning (Dec 2026)",
+        "if (offensiveAI > defensiveAI) {",
+        "  permanentTaxOnWorld = true;",
+        "  giveDefendersHeadStart();",
+        "}"
+      ],
+      "status_badge": "DEFENSE WARNING ⚠️",
+      "callout": "Satya Nadella ne warn kiya: frontier labs defensive tools pe focus karein taaki world safe rahe!",
+      "tags": ["MICROSOFT", "DEFENSE FIRST", "CYBER POLICY"],
+      "caption": "Satya Nadella ne warn kiya ki AI advances companies par permanent cyber tax na ban jayein",
+      "narration": "माइक्रोसॉफ्ट के सीईओ सत्या नडेला ने भी साफ वॉर्निंग दी है कि अगर फ्रंटियर लैब्स ने सिर्फ अटैकिंग टूल्स बनाए, तो पूरी दुनिया के बिज़नेसेज़ पर साइबर डिफेन्स का एक परमानेंट टैक्स लग जाएगा। डिफेन्डर्स को बढ़त मिलना बेहद ज़रूरी है!"
+    },
+    {
+      "layout": "tool_card",
+      "duration": 9.0,
+      "number": "06",
+      "accent_color": "#06b6d4",
+      "kicker": "ACCESS RULES",
+      "headline_segments": [
+        { "text": "Daybreak Red & ", "highlight": false },
+        { "text": "Blue Tiers", "highlight": true }
+      ],
+      "query": "OpenAI tiered security verification...",
+      "items": [
+        "Daybreak Red: Authorized red teams only",
+        "Daybreak Blue: Cloud & defense research",
+        "Vetted enterprise access — no public chaos"
+      ],
+      "callout": "OpenAI ne direct public access nahi diya — sirf vetted enterprise aur security teams ko access milega!",
+      "tags": ["DAYBREAK RED", "DAYBREAK BLUE", "ENTERPRISE"],
+      "caption": "OpenAI ne Daybreak Red aur Blue tiers banaye hain taaki yeh sirf vetted security experts ko mile",
+      "narration": "राहत की बात यह है कि ओपन-एआई ने इसे सीधे आम जनता के लिए नहीं खोला है। उन्होंने डे-ब्रेक रेड और डे-ब्रेक ब्लू टियर्स बनाए हैं, ताकि सिर्फ ऑथराइज़्ड और वेरिफाइड साइबर सिक्योरिटी रिसर्चर्स ही इसे यूज़ कर सकें।"
+    },
+    {
+      "layout": "tool_card",
+      "duration": 8.5,
+      "number": "07",
+      "accent_color": "#10b981",
+      "kicker": "USER IMPACT",
+      "headline_segments": [
+        { "text": "Everyday Tech: ", "highlight": false },
+        { "text": "5X Faster Patches", "highlight": true }
+      ],
+      "query": "Impact on smartphones, laptops & apps...",
+      "items": [
+        "Phone & app patches in hours, not weeks",
+        "Safer net banking & smart home IoT",
+        "Be cautious with unknown sideloaded apps"
+      ],
+      "callout": "Hamare liye good news: phone aur apps ke security updates ab pehle se 5x fast aayenge!",
+      "tags": ["PHONE SAFETY", "SMARTPHONE", "QUICK PATCH"],
+      "caption": "Normal users ke liye matlab: hamare phones aur apps ke security patches ab 5 guna tezi se aayenge!",
+      "narration": "तो हम जैसे नॉर्मल यूज़र्स के लिए इसका क्या मतलब है? अच्छी बात यह है कि हमारे फ़ोन्स और स्मार्ट गैजेट्स के सिक्योरिटी अपडेट्स अब हफ्तों के बजाय चंद घंटों में आ जाया करेंगे, जिससे हैकिंग का खतरा काफी कम हो जाएगा!"
+    },
+    {
+      "layout": "tool_card",
+      "duration": 8.5,
+      "number": "08",
+      "accent_color": "#2563eb",
+      "kicker": "FUTURE OUTLOOK",
+      "headline_segments": [
+        { "text": "2027 Era: ", "highlight": false },
+        { "text": "Self-Healing Software", "highlight": true }
+      ],
+      "query": "Next frontier in automated defense...",
+      "items": [
+        "Self-patching cloud servers on AWS & Azure",
+        "Automated vulnerability repair at compile time",
+        "AI vs AI defense systems becoming standard"
+      ],
+      "callout": "2027 mein hum dekhenge self-healing software jo attack hote hi khud ko auto-repair kar lega!",
+      "tags": ["SELF HEALING", "FUTURE TECH", "AI DEFENSE"],
+      "caption": "2027 tak software khud apne bugs attack hote hi auto-repair kar lega — self-healing tech!",
+      "narration": "एक्सपर्ट्स का मानना है कि 2027 तक हमारे पास सेल्फ-हीलिंग सॉफ्टवेयर होगा — यानी जैसे ही कोई नया बग या वायरस आएगा, एआई उसे खुद पहचान कर बैकग्राउंड में अपने आप ठीक कर लेगा!"
+    },
+    {
+      "layout": "cta",
+      "duration": 8.5,
+      "sticker": "TECH DOSE DAILY",
+      "headline_segments": [
+        { "text": "Reel ", "highlight": false },
+        { "text": "Save & Share", "highlight": true },
+        { "text": " Karo!", "highlight": false }
+      ],
+      "subtext": "Daily subah 6 AM aur shaam 6 PM fresh verified Tech & AI updates ke liye follow karo!",
+      "pill_cta": "FOLLOW @TECHDOSEDALY ↓",
+      "caption": "Daily subah 6 baje AI news ke liye abhi save aur follow kar lo!",
+      "narration": "अगर यह इनसाइटफुल टेक अपडेट पसंद आया, तो इस रील को तुरंत सेव कर लो, दोस्तों के साथ शेयर करो, और रोज़ सुबह 6 बजे ऐसे ही वेरिफाइड एआई अपडेट्स के लिए टेक डोज़ डेली को फॉलो करना मत भूलना!"
+    }
+  ]
+}

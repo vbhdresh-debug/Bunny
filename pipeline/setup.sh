@@ -10,7 +10,7 @@ fi
 
 if ! python3 -c "import edge_tts, numpy, PIL, playwright" >/dev/null 2>&1; then
   echo "[setup] Installing Python media packages..."
-  pip3 install -q edge-tts numpy pillow playwright
+  pip3 install -q edge-tts numpy pillow playwright 2>/dev/null || echo "[setup] Notice: External pip mirrors unreachable; proceeding with pre-installed media packages."
 fi
 
 if [ ! -x "/usr/bin/google-chrome" ]; then

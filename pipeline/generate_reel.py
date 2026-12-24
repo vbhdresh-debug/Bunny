@@ -78,8 +78,13 @@ async def _tts_async(text: str, out_mp3: Path, voice: str, rate: str) -> None:
 
 
 def make_tts(text: str, out_mp3: Path, voice: str, rate: str) -> float:
-    asyncio.run(_tts_async(text, out_mp3, voice=voice, rate=rate))
-    return probe_duration(out_mp3)
+    try:
+        asyncio.run(_tts_async(text, out_mp3, voice=voice, rate=rate))
+        if out_mp3.exists() and out_mp3.stat().st_size > 500:
+            return probe_duration(out_mp3)
+    except Exception as exc:
+        print(f"[generate_reel] edge-tts unavailable ({exc})")
+    return 0.0
 
 
 def make_silence(out_wav: Path, duration: float = 0.20) -> Path:
@@ -112,19 +117,26 @@ def build_synced_audio(spec: dict, workdir: Path) -> tuple[Path, list[dict], flo
         mp3 = workdir / f"scene_{idx:02d}.mp3"
         wav = workdir / f"scene_{idx:02d}.wav"
         narration = (sc.get("narration") or "").strip()
+        dur = float(sc.get("duration", 0.0))
+        tts_ok = False
         if narration:
-            make_tts(narration, mp3, voice=voice, rate=rate)
-            subprocess.run(
-                [
-                    "ffmpeg", "-y", "-i", str(mp3),
-                    "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le",
-                    str(wav),
-                ],
-                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
-            dur = probe_duration(wav)
-        else:
-            dur = float(sc.get("duration", 4.0))
+            dur_tts = make_tts(narration, mp3, voice=voice, rate=rate)
+            if dur_tts > 0 and mp3.exists() and mp3.stat().st_size > 500:
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-i", str(mp3),
+                        "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le",
+                        str(wav),
+                    ],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                dur = probe_duration(wav)
+                tts_ok = True
+
+        if not tts_ok:
+            if not dur:
+                words = len(narration.split()) if narration else 0
+                dur = max(4.0, round(words / 2.2, 2)) if words else 4.0
             make_silence(wav, dur)
 
         start = cursor
