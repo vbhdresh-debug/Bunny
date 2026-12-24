@@ -16,7 +16,9 @@ import wave
 from pathlib import Path
 
 PIPELINE_DIR = Path(__file__).resolve().parent
-TEMPLATE_HTML = PIPELINE_DIR / "hybrid_template.html"
+NEOBRUTALIST_TEMPLATE = PIPELINE_DIR / "neobrutalist_template.html"
+HYBRID_TEMPLATE = PIPELINE_DIR / "hybrid_template.html"
+TEMPLATE_HTML = NEOBRUTALIST_TEMPLATE  # Primary default editorial style
 
 
 def generate_ambient_bed(output_wav: Path, duration: float, sr: int = 44100) -> Path:
@@ -222,8 +224,8 @@ def render_hybrid_reel(spec_path: Path, out_mp4: Path, fps: int = 30, crf: int =
             "total_duration": round(total_dur, 3),
             "scenes": scenes_out,
         }
-        style = (spec.get("style") or "hybrid").lower()
-        tpl_path = (PIPELINE_DIR / "neobrutalist_template.html") if style == "neobrutalist" else TEMPLATE_HTML
+        style = (spec.get("style") or "neobrutalist").lower()
+        tpl_path = HYBRID_TEMPLATE if style == "hybrid" else NEOBRUTALIST_TEMPLATE
         tpl = tpl_path.read_text(encoding="utf-8")
         inject = f"<script>window.REEL_CONFIG = {json.dumps(config, ensure_ascii=False)};</script>\n"
         resolved_html = workdir / "resolved.html"

@@ -3,8 +3,8 @@
 Daily automated pipeline generating vertical **1080×1920 (30 fps)** Instagram Reels in **casual Hindi (Hinglish tone)** with human-like neural voiceovers (`hi-IN-MadhurNeural` / `hi-IN-SwaraNeural`), copyright-free ambient music, and burned-in safe-zone captions.
 
 ## Daily Schedule (IST — `Asia/Kolkata`)
-- **6:00 AM IST:** Latest **AI / Tech News** — 90s Hybrid Reel (`AI Images Ken Burns + Motion Graphics`) + 1 bonus experimental style-mix sample (`15–20s`) + Instagram caption/hashtags.
-- **6:00 PM IST:** **Mobile / Gadget Tips & Tricks** — 90s Hybrid Reel (`AI Images Ken Burns + Motion Graphics`) + 1 bonus experimental style-mix sample (`15–20s`) + Instagram caption/hashtags.
+- **6:00 AM IST:** Latest **AI / Tech News** — 90s Informational Reel in **Neo-Brutalist Editorial** style (Cream dotted paper, chunky borders, yellow highlighter headlines, code/tool cards, kinetic karaoke pill, equalizer) + 1 bonus experimental style-mix sample (`15–20s`) + Instagram caption/hashtags.
+- **6:00 PM IST:** **Mobile / Gadget Tips & Tricks** — 90s Informational Reel in **Neo-Brutalist Editorial** style + 1 bonus experimental style-mix sample (`15–20s`) + Instagram caption/hashtags.
 
 ## Initial 5 Style Samples
 | # | Style | File | Duration | Voice |
