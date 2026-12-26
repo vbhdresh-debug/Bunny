@@ -89,6 +89,71 @@ def make_tts(text: str, out_mp3: Path, voice: str, rate: str) -> float:
     return 0.0
 
 
+def make_gemini_tts(text: str, out_wav: Path, voice: str) -> float:
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return 0.0
+    try:
+        import base64
+        import json
+        import urllib.request
+        import io
+        import wave
+        import av
+
+        vname = "Puck" if "madhur" in voice.lower() or "male" in voice.lower() else "Kore"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": f"Speak naturally and clearly in Hindi: {text}"}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {
+                        "prebuiltVoiceConfig": {
+                            "voiceName": vname
+                        }
+                    }
+                }
+            }
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            res = json.loads(resp.read())
+            raw_pcm = base64.b64decode(res["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+
+        raw_wav_io = io.BytesIO()
+        with wave.open(raw_wav_io, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(24000)
+            wf.writeframes(raw_pcm)
+        raw_wav_io.seek(0)
+
+        in_c = av.open(raw_wav_io)
+        resampler = av.AudioResampler(format="s16", layout="stereo", rate=44100)
+        frames_bytes = bytearray()
+        for frame in in_c.decode(audio=0):
+            for r in resampler.resample(frame):
+                frames_bytes.extend(bytes(r.planes[0]))
+        in_c.close()
+
+        with wave.open(str(out_wav), "wb") as wf:
+            wf.setnchannels(2)
+            wf.setsampwidth(2)
+            wf.setframerate(44100)
+            wf.writeframes(frames_bytes)
+
+        if out_wav.exists() and out_wav.stat().st_size > 1000:
+            return probe_duration(out_wav)
+    except Exception as e:
+        print(f"[generate_reel] Gemini TTS fallback error: {e}")
+    return 0.0
+
+
 def make_silence(out_wav: Path, duration: float = 0.20) -> Path:
     subprocess.run(
         [
@@ -134,6 +199,11 @@ def build_synced_audio(spec: dict, workdir: Path) -> tuple[Path, list[dict], flo
                 )
                 dur = probe_duration(wav)
                 tts_ok = True
+            else:
+                dur_gemini = make_gemini_tts(narration, wav, voice=voice)
+                if dur_gemini > 0 and wav.exists() and wav.stat().st_size > 1000:
+                    dur = dur_gemini
+                    tts_ok = True
 
         if not tts_ok:
             if not dur:

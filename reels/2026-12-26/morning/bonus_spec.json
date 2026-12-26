@@ -1,0 +1,47 @@
+{
+  "style": "hybrid",
+  "theme": "chart_mix",
+  "badge": "BENCHMARK RACE",
+  "handle": "TechDoseDaily",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+10%",
+  "music_vol": 0.16,
+  "scenes": [
+    {
+      "layout": "hero",
+      "image": "assets/helium_core.jpg",
+      "motion": "zoom_in",
+      "title": "Gemini Helium vs Frontier AI",
+      "subtitle": "Coding Token Efficiency Benchmark 2026",
+      "pill": "MINI BAR-CHART RACE",
+      "caption": "Gemini Helium vs Top AI Models: Coding Token Efficiency Benchmark",
+      "narration": "गूगल जेमिनी हीलियम ने कोडिंग टोकन एफिशिएंसी में नया बेंचमार्क बना दिया है!"
+    },
+    {
+      "layout": "mini_chart",
+      "image": "assets/benchmark_arena.jpg",
+      "motion": "pan_up",
+      "title": "Coding Output Token Reduction",
+      "subtitle": "Verified relative token usage benchmark (Lower is better)",
+      "pill": "REAL EFFICIENCY BENCHMARK",
+      "bars": [
+        { "label": "Gemini Helium", "value": 60, "display": "-40% Tokens", "color": "#10b981" },
+        { "label": "Claude 3.5", "value": 85, "display": "Standard", "color": "#3b82f6" },
+        { "label": "GPT-4o/6.2", "value": 92, "display": "Baseline", "color": "#f59e0b" },
+        { "label": "DeepSeek V3", "value": 78, "display": "-22% Tokens", "color": "#a855f7" }
+      ],
+      "caption": "Gemini Helium 40% kam tokens use karta hai same task ke liye",
+      "narration": "यह पूरे चालीस परसेंट कम आउटपुट टोकन्स लेकर कोडिंग बिल तीस परसेंट घटाता है!"
+    },
+    {
+      "layout": "cta",
+      "image": "assets/agent_matrix.jpg",
+      "motion": "zoom_out",
+      "title": "Roz Tech & AI Updates Ke Liye",
+      "subtitle": "Follow TechDoseDaily for Daily 6 AM & 6 PM Reels",
+      "pill": "FOLLOW TECHDOSEDAILY",
+      "caption": "Daily 6 AM & 6 PM tech reels ke liye follow karo!",
+      "narration": "डेली टेक अपडेट्स के लिए अभी टेक डोज़ डेली को फॉलो कर लो!"
+    }
+  ]
+}

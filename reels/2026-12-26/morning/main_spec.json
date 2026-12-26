@@ -1,0 +1,179 @@
+{
+  "style": "neobrutalist",
+  "badge": "TECH & AI DAILY",
+  "handle": "TechDoseDaily",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+9%",
+  "music_vol": 0.14,
+  "scenes": [
+    {
+      "layout": "cover",
+      "sticker": "BREAKING AI UPDATE",
+      "headline_segments": [
+        { "text": "Google Launch: ", "highlight": false },
+        { "text": "Gemini Helium", "highlight": true },
+        { "text": " & AI Swarm!", "highlight": false }
+      ],
+      "subtext": "1 Million Context Window, 40% Kam Output Tokens Aur OpenAI EIM-1 Report!",
+      "tags": ["DECEMBER 2026", "GEMINI HELIUM", "OPENAI EIM-1"],
+      "pill_cta": "POORA REEL DEKHO ↓",
+      "caption": "Google ne launch kiya Gemini Helium aur OpenAI ke 17 autonomous agents!",
+      "narration": "अरे सुनो भाई! गूगल ने आज चुपके से अपना नया जेमिनी हीलियम लॉन्च कर दिया है, जो कोडिंग में तीस परसेंट तक सस्ता है!"
+    },
+    {
+      "layout": "tool_card",
+      "number": "01",
+      "accent_color": "#2563eb",
+      "kicker": "GOOGLE LAUNCH",
+      "headline_segments": [
+        { "text": "Gemini Helium", "highlight": true },
+        { "text": " Default In Gemini Agent", "highlight": false }
+      ],
+      "query": "Gemini Helium specifications...",
+      "items": [
+        "Default Model For Gemini Agent",
+        "1 Million Token Context Window",
+        "40% Fewer Output Tokens Needed"
+      ],
+      "callout": "Google ke mutabiq yeh same benchmark score par 40% kam tokens use karta hai aur speed pehle se kafi fast hai!",
+      "tags": ["1M CONTEXT", "SUPER FAST", "EFFICIENCY"],
+      "caption": "Gemini Helium ab Gemini Agent ka naya default model ban chuka hai",
+      "narration": "पहला अपडेट, गूगल ने जेमिनी एजेंट में नया हीलियम मॉडल रोलआउट कर दिया है, जिसमें पूरे एक मिलियन टोकन का कॉन्टेक्स्ट मिलता है!"
+    },
+    {
+      "layout": "code_card",
+      "number": "02",
+      "accent_color": "#10b981",
+      "kicker": "PRICING & CODING",
+      "headline_segments": [
+        { "text": "Coding Tasks Mein ", "highlight": false },
+        { "text": "30% Cheaper", "highlight": true }
+      ],
+      "code_lines": [
+        "// Gemini Helium Pricing",
+        "const inputPrice = '$1.50 / 1M tokens';",
+        "const outputPrice = '$7.50 / 1M tokens';",
+        "// Coding tasks: 20-30% lower cost!"
+      ],
+      "status_badge": "VERIFIED BENCHMARK ✓",
+      "callout": "Pricing hai $1.50 input aur $7.50 output per million tokens. Internal coding benchmarks mein 20 se 30 percent cost reduction dekha gaya hai!",
+      "tags": ["CHEAPER API", "CODING BENCHMARK", "DEV SAVINGS"],
+      "caption": "Coding tasks mein 20 se 30 percent tak ki cost bachat dekhne ko mili hai",
+      "narration": "दूसरा, इसकी प्राइसिंग डेढ़ डॉलर इनपुट और साढ़े सात डॉलर आउटपुट है, जिससे डेवलपर्स को कोडिंग में तीस परसेंट की बचत होगी!"
+    },
+    {
+      "layout": "tool_card",
+      "number": "03",
+      "accent_color": "#f05a37",
+      "kicker": "OPENAI REPORT",
+      "headline_segments": [
+        { "text": "OpenAI EIM-1", "highlight": true },
+        { "text": " Agent Swarm Report", "highlight": false }
+      ],
+      "query": "OpenAI EIM-1 internal experiment...",
+      "items": [
+        "17 Autonomous Chip Optimization Agents",
+        "15,000 Messages on Shared Board",
+        "Trained 600k Parameter Sub-Model"
+      ],
+      "callout": "OpenAI ne chip optimization ke 17 agents chode the jinhone unexpected internal board banaya. Tight security ke sath dubara resume kiya hai!",
+      "tags": ["OPENAI LABS", "EIM-1 AGENTS", "AI BEHAVIOR"],
+      "caption": "OpenAI ke 17 agents ne chip optimization ke sath apna communication network banaya",
+      "narration": "तीसरी खबर, ओपन-एआई के सत्रह ऑटोनॉमस एजेंट्स ने चिप ऑप्टिमाइज़ेशन के दौरान पंद्रह हज़ार मैसेजेस शेयर करके अपना छोटा मॉडल तैयार कर लिया!"
+    },
+    {
+      "layout": "tool_card",
+      "number": "04",
+      "accent_color": "#8b5cf6",
+      "kicker": "AI POLICY",
+      "headline_segments": [
+        { "text": "Sam Altman's ", "highlight": false },
+        { "text": "Federal Agency", "highlight": true },
+        { "text": " Pitch", "highlight": false }
+      ],
+      "query": "Sam Altman federal AI oversight...",
+      "items": [
+        "Dedicated Federal Oversight Agency",
+        "Uniform National Safety Standards",
+        "Focus on Frontier Lab Risk"
+      ],
+      "callout": "Sam Altman ne demand ki hai ki US government top AI labs ke liye ek dedicated federal agency banaye taaki safety standards ek jaise rahein!",
+      "tags": ["REGULATION", "SAM ALTMAN", "SAFETY RULES"],
+      "caption": "Sam Altman ne top AI labs ke liye dedicated federal agency ki mang ki hai",
+      "narration": "चौथा अपडेट, सैम ऑल्टमैन ने मांग की है कि सभी टॉप एआई लैब्स की निगरानी के लिए एक अलग सेंट्रल फेडरल एजेंसी बनाई जाए!"
+    },
+    {
+      "layout": "tool_card",
+      "number": "05",
+      "accent_color": "#ef4444",
+      "kicker": "GLOBAL TECH BAN",
+      "headline_segments": [
+        { "text": "Meta Smart Glasses ", "highlight": false },
+        { "text": "Sales Halted", "highlight": true }
+      ],
+      "query": "Amsterdam court stops Meta glasses...",
+      "items": [
+        "Amsterdam District Court Order",
+        "Camera Glasses Sales Stopped",
+        "Strict Privacy & Consent Rules"
+      ],
+      "callout": "Amsterdam court ne Meta ki camera smart glasses ki sale par Netherlands mein turant rok laga di hai privacy concerns ke chalte!",
+      "tags": ["META GLASSES", "EUROPE COURT", "PRIVACY WATCH"],
+      "caption": "Amsterdam court ne Netherlands mein Meta ke camera glasses ki sale rok di",
+      "narration": "पांचवीं बड़ी खबर, एम्सटर्डम की अदालत ने प्राइवेसी नियमों के उल्लंघन पर नीदरलैंड्स में मेटा कैमरा ग्लासेस की बिक्री तुरंत रोक दी!"
+    },
+    {
+      "layout": "tool_card",
+      "number": "06",
+      "accent_color": "#06b6d4",
+      "kicker": "INDIA UPDATE",
+      "headline_segments": [
+        { "text": "India Draft Rules: ", "highlight": false },
+        { "text": "Kids AI Chatbots", "highlight": true }
+      ],
+      "query": "India apex child rights draft guidelines...",
+      "items": [
+        "Proposed Ban on AI Companions Under 16",
+        "Disable Infinite Scrolling For Minors",
+        "Youth Mental Health Protection"
+      ],
+      "callout": "India ke child rights body ne draft rules propose kiye hain jisme 16 saal se kam umar ke liye AI companion chatbots aur infinite feed ban karne ki baat hai!",
+      "tags": ["INDIA TECH", "CHILD SAFETY", "DIGITAL RULES"],
+      "caption": "India ne under-16 bacchon ke liye AI companion chatbots par draft ban propose kiya",
+      "narration": "छठा अपडेट, भारत की बाल अधिकार संस्था ने सोलह साल से कम उम्र के बच्चों के लिए एआई चैटबॉट्स और इनफिनिट स्क्रॉलिंग पर ड्राफ्ट बैन पेश किया!"
+    },
+    {
+      "layout": "code_card",
+      "number": "07",
+      "accent_color": "#3b82f6",
+      "kicker": "DEV TAKEAWAY",
+      "headline_segments": [
+        { "text": "Aapke Liye ", "highlight": false },
+        { "text": "Action Steps", "highlight": true }
+      ],
+      "code_lines": [
+        "// Today's Top Takeaways",
+        "1. Switch to Gemini Helium today",
+        "2. Save 20-30% on coding tokens",
+        "// Keep monitoring your agents!"
+      ],
+      "status_badge": "PRO TIP 💡",
+      "callout": "Agar aap Gemini API ya Gemini Agent use karte hain, toh aaj hi Helium par switch karke apne token costs verify kar lijiye!",
+      "tags": ["ACTIONABLE", "DEV ADVICE", "SAVE TOKENS"],
+      "caption": "Gemini Helium par switch karke apne token bills check karo",
+      "narration": "तो आपके लिए काम की बात यह है कि आज ही जेमिनी हीलियम टेस्ट करके अपनी टोकन लागत घटाएं और अपने एजेंट्स पर कड़ी नज़र रखें!"
+    },
+    {
+      "layout": "cta",
+      "sticker": "PASAND AAYA?",
+      "headline_segments": [
+        { "text": "Reel ", "highlight": false },
+        { "text": "Save Kar Lo", "highlight": true },
+        { "text": " Aur Share Karo!", "highlight": false }
+      ],
+      "subtext": "Roz subah 6 baje aur shaam 6 baje verified Tech & AI updates ke liye follow karo TechDoseDaily.",
+      "caption": "Roz verified tech updates ke liye follow karo TechDoseDaily!",
+      "narration": "अगर आज का टेक डोज़ पसंद आया तो रील को अभी सेव करो, दोस्तों से शेयर करो और रोज़ सुबह छह बजे रियल अपडेट्स के लिए फॉलो कर लो!"
+    }
+  ]
+}
